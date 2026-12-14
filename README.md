@@ -44,7 +44,7 @@ PTSG ecosystem / PTSG エコシステム
   FPGA Spectrum Engine — WPMS Layer 1 Ch.3 (Q-interpretation, wiring, L1 pipeline)
 ```
 
-**Layers of the machine / 機械の層** (the vocabulary this repository uses; older "Upper/Lower" labels are retired): **L1 pipeline** — hardwired, one bin per clock, consumer of the active page · **L2 Formation** — *this profile*: one Stay = one packet, Stay counter = *k*, BG computes, Q commits · **L4 Formation** — outside WPMS; an external controller, first a verification tool.
+**Layers of the machine / 機械の層** (the vocabulary this repository uses; older "Upper/Lower" labels are retired): **L1 pipeline** — hardwired, one bin per clock; reads one bundle per packet · **L2 Formation** — *this profile*: one Stay = one packet, Stay counter = *k*, BG computes · **L3 Formation** — the strobe and GO time domain: the input switch, GO-time checks, per-sample modulation (named 2026-10-06; requirements asked of the customer) · **L4 Formation** — outside WPMS; an external controller, first the host control GUI.
 
 ---
 
@@ -66,7 +66,7 @@ PTSG-WPMS-Formation/
 ├── 01_Architecture/                 ← Layer 1: Decision Register W, register map (CC0)
 ├── 02_Reasoning_Traces/             ← Layer 2: design dialogues (CC0)
 ├── 03_Sample_Implementations/       ← Layer 3: contract fold, validator/oracle, programs (MIT)
-├── 04_Verification_Evidence/        ← Layer 4: DE10-nano evidence (CC0) — to come
+├── 04_Verification_Evidence/        ← Layer 4: DE10-nano evidence (CC0)
 ├── _worksheets/                     ← non-normative working artifacts (CC0)
 ├── LICENSE_OpenPrompt.md
 ├── CONTRIBUTING.md
@@ -78,16 +78,17 @@ PTSG-WPMS-Formation/
 
 ## Status / 現状
 
-**Launch phase, 2026-09.** / **ローンチ段階。**
+**L2 Formation complete as the 50 MHz reference; the group's charter adopted, 2026-12-14.** / **L2 Formation は 50 MHz リファレンスとして完成。職掌を採択（2026-12-14）。**
 
-- ✅ Decision Register W v0.7 — rulings through 2026-09-27: log-domain amplitude; bundle presentation; STP and masked block copy; sweep sequencer; every open ruling closed / 決定台帳 W v0.7
-- ✅ Deliverable 1: L2 Formation register map v0.3 — single block store, 9-bit address space, CUR alias, slots per the customer's Appendix 5.A.2 / レジスタマップ v0.3
-- ✅ Deliverable 2: L1 consumer interface v0.1 — eight-value bundle, `packet_start` / `bin_valid` / `K` / 成果物 2
-- ✅ Deliverable 3: choreography v0.1 — sweep, packet and housekeeping windows; Condition lanes; answers to PTSG-Core / 成果物 3
-- ✅ Layer 3 v0.2: contract fold (16 instructions); oracle; **sweep oracle: 60,000 samples, 0 mismatches against the customer's semantics**; 13/13 negative tests / 第3層
-- ✅ Layer 2: the retraction of Mode T, with its evidence (trace 2026-09-27) / 第2層
-- 🔄 The Core score in Core syntax: R2 (preferred) and R1 (bring-up)
-- ⏳ Layer 4 evidence on DE10-nano — to come (*measured, not promised*)
+- ✅ **Decision Register W v0.9**: the group's **Charter** (§0.5): customers multiply, use the profile freely and are our feedback; we improve the profile for them and feed improvements upstream. The **Harvest Ledger** (§11) holds eighteen techniques learned from a second customer's 112 MHz derivation, each classed by destination, and the finding **F-ACC**: under the ISA discipline the walk stopped at about 91–92 MHz, bound by the single accumulator. Half-rate Stay withdrawn; Phase 7 re-scoped (7b first) / 決定台帳 W v0.9
+- ✅ Register map v0.4, Deliverables 2 and 3 v0.2: as built / マップ・成果物 2・3（as built）
+- ✅ **Layer 4 on DE10-nano** (50 MHz): first sound 2026-10-03. The Dirichlet kernel played with its predicted period (255.65 s). Captures C1–C5 equal RTL-SIM: g 0, T_wake 2, floor 30, BCP 10, full load 1,023/1,041 / 実機
+- ✅ **Host control GUI** (L4's first face, outside WPMS): ISSP 0.41 ms per transaction; 1,826 updates/s; 374 GOs/s; REJECT 0 / ホスト GUI
+- ✅ **WPMS Lab** Phase A (outside WPMS): V-L1 … V-L4 green; in regular use on the board / WPMS Lab
+- ✅ Layer 2: traces 2026-09-07, 2026-09-27, **2026-12-14** / 第2層
+- 🔄 Phase 7 as harvest integration: GO-time data checks (7b) first, then the class-K rows / Phase 7
+- 🔄 **L3 Formation**: requirements asked of the customer (letter of 2026-12-14); a general L3 Formation offered / L3 Formation
+- ⏳ WPMS Lab board session and Build Log #6 / Lab の正式な実機記録と Log #6
 
 ---
 
