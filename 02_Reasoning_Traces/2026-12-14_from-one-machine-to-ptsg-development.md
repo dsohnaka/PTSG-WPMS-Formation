@@ -55,7 +55,7 @@
 | 10-18 / 10-19 | Recording of the GUI session; Build Log #5 drafted ("The Hand in the Loop"); WPMS Lab Phase A green (V-L1 … V-L4) |
 | 10-20 → 12 | WPMS Lab in regular use on the board, "very stable" (architect); Build Log #5 published (December) |
 | 12 (first half) | **Customer B** derives from the profile. Its Core becomes a single-edge FSM, and its Formation is reduced and retimed step by step (Fmax 64 → 92.3 MHz); it then leaves the ISA discipline (112.42 MHz) |
-| 12-13 | Customer B on silicon at M = 2,048, driven by the unchanged GUI |
+| 12-13 | Customer B on silicon at NMAX = 2,048, driven by the unchanged GUI |
 | 12-14 | Customer B's repository read; the architect states the five tenets; Register W v0.9 drafted and **ruled** (W-R28 … W-R32, W-R18 withdrawn); letter to the customer drafted. This trace |
 
 ---
@@ -112,9 +112,9 @@ The finding is entered as **F-ACC** (W-R31). It is knowledge for the master's am
 
 ### 6. Leaving the discipline / 規律を離れる
 
-Customer B's last step replaced the Formation with a pipelined FSM specialized to the one score it runs. That FSM has no decode and no accumulator. A fixed schedule replays the score's ext-op sequence through short per-slot pipelines. **Fmax 112.42 MHz** (+1.1 ns slack at 10 ns). On silicon (12-13), at M = 2,048:
-- the Dirichlet envelope measured **125 ms = 256 / 2,048 s**;
-- the main lobe recurred every **256 s = 1/Δf**;
+Customer B's last step replaced the Formation with a pipelined FSM specialized to the one score it runs. That FSM has no decode and no accumulator. A fixed schedule replays the score's ext-op sequence through short per-slot pipelines. **Fmax 112.42 MHz** (+1.1 ns slack at 10 ns). On silicon (12-13), at NMAX = 2,048:
+- the Dirichlet envelope nulls came about every **125 ms** (predicted 124.83 ms = 255.65 s / 2,048);
+- the main lobe recurred about every **4 min 16 s** (predicted 255.65 s = 1/Δf);
 - the unchanged host GUI showed GO_SEQ = APPLIED_SEQ = 1,401 and REJECT0 = 0.
 
 The cost is stated plainly in Customer B's own notes.
@@ -198,7 +198,7 @@ Seven rows are K (H-06 after R-BCP, H-07, H-08, H-09, H-10, H-12, H-15) and part
 | SILICON, RTL-SIM | host GUI (10-15) | `04_Verification_Evidence/reports/gui_board.md` |
 | ORACLE, RTL-SIM | WPMS Lab Phase A (10-19) | `04_Verification_Evidence/reports/lab_v1.md` |
 | STA (Customer B) | Fmax walk | Register W v0.9 §11.2 |
-| SILICON (Customer B) | M = 2,048, 12-13 | envelope 125 ms; main lobe 256 s; GO_SEQ = APPLIED_SEQ = 1,401; REJECT0 0; ISSP 0.55 ms |
+| SILICON (Customer B) | NMAX = 2,048, 12-13 | envelope nulls ≈ 125 ms (predicted 124.83); main lobe ≈ 4 min 16 s (predicted 255.65 s); GO_SEQ = APPLIED_SEQ = 1,401; REJECT0 0; ISSP 0.55 ms |
 | RTL-SIM (Customer B) | conformance | Core 21,299 clocks; Formation 1,350; L1 22,703 — 0 mismatches |
 
 ### Measurement pitfalls (recorded because they were made) / 実際に踏んだ落とし穴
@@ -242,6 +242,11 @@ Seven rows are K (H-06 after R-BCP, H-07, H-08, H-09, H-10, H-12, H-15) and part
 - Register W v0.8 §2.2 (W-R18), §3.3 (W-F37), §6 (W-V7) and §7 (PR-7) describe half-rate Stay as pending adoption; withdrawn in v0.9.
 - The top README's status ("Launch phase, 2026-09"; "Layer 4 evidence — to come") predates first sound; updated with this trace.
 - `01_Architecture/README.md`: the rows of Deliverable 3 and Scenario V-K were interleaved; fixed with this trace.
+
+**Errata to this trace (2026-12-16).**
+- "M = 2,048" corrected to "NMAX = 2,048": in the customer's Layer 1, M is the number of modules.
+- "125 ms = 256 / 2,048 s" and "256 s" corrected to the predicted 124.83 ms and 255.65 s. The round figures were readings rounded for explanation; Customer B uses the test origin's integers (OMD1 = 350), so there is no deviation.
+- Both corrections were raised by the customer's reply of 2026-12-15 and are recorded in Register W v0.9.1.
 
 ---
 

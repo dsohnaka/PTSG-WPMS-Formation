@@ -7,6 +7,8 @@
 > **Public copy.** In this copy the second customer is named **Customer B**, as in Register W. The customer's amanuensis received the original through the architect.
 > **公開版。** 本書では第二顧客を台帳と同じく **Customer B** と記す。顧客祐筆殿にはアーキテクト経由で原本をお渡ししている。
 
+> **Corrected 2026-12-16** (errata of Register W v0.9.1): "M = 2,048" → "NMAX = 2,048"; the round figures 125 ms / 256 s → predicted 124.83 ms / 255.65 s. The original as sent carried the uncorrected text.
+
 ---
 
 ## 0. In one page / 一枚で
@@ -25,7 +27,7 @@
 1. Our position has shifted from building one machine toward developing PTSG through its customers.
 2. **The L2 Formation is complete as a 50 MHz reference implementation.**
 3. **We ask that 100 MHz be reached on your side.** The "PTSG at 50 MHz, L1 at 100 MHz" direction of October 6 (half-rate Stay) is withdrawn.
-4. Our second customer, **Customer B**, reached **Fmax 112.42 MHz and M = 2,048 on silicon** by its own means. What it learned is entered in our Register W v0.9 for your reference, with cautions. Customer B also changed your L1; we ask for your after-the-fact consent.
+4. Our second customer, **Customer B**, reached **Fmax 112.42 MHz and NMAX = 2,048 on silicon** by its own means. What it learned is entered in our Register W v0.9 for your reference, with cautions. Customer B also changed your L1; we ask for your after-the-fact consent.
 5. **The L4 host control (ISSP + Tcl + Python) turned out very well.**
 6. Completing WPMS has brought the need for, and the weight of, **L3 Formation** into focus. If you write its requirements, we will develop a general L3 Formation for you, as we did L2. A skeleton of questions is in §8.
 
@@ -80,9 +82,9 @@ On Customer B's evidence, the reference can be expected to reach roughly **90 MH
 | inbox in RAM, then step-by-step retiming of the Formation and sequencer | 83 → 92.3 MHz (best within the ISA discipline) |
 | Formation hardened into a score-specialized FSM (no accumulator) | **112.42 MHz** (Slow 85C; +1.1 ns at 10 ns) |
 
-On silicon (2026-12-13), with M = 2,048 and SYS_DUTY 50:
-- the Dirichlet envelope measured **125 ms = 256 / 2,048 s**;
-- the main lobe recurred every **256 s = 1/Δf**;
+On silicon (2026-12-13), with NMAX = 2,048 and SYS_DUTY 50:
+- the Dirichlet envelope nulls came about every **125 ms** (predicted 124.83 ms);
+- the main lobe recurred about every **4 min 16 s** (predicted 255.65 s = 1/Δf);
 - the unchanged host GUI showed GO_SEQ = APPLIED_SEQ = 1,401, REJECT0 = 0 and errors 0.
 
 **How to read it:** please use the Harvest Ledger (rows H-01 … H-18, each classed by where it should go) and the Fmax walk. Rows marked **K** you will receive anyway through our reference. Rows marked **T** show what specialization costs and buys. Rows marked **L** concern your L1 (§5).
@@ -129,7 +131,7 @@ Your Ch.5 (C5-D8) planned a JTAG-to-Avalon master. We built on ISSP instead (SD-
 - 1,826 master updates/s and 374 block GOs/s, with REJECT[0] = 0.
 - A hand session replayed in co-simulation: 9,571 / 9,571 samples. A scripted session: 67,816 / 67,816.
 
-**The same GUI, unchanged in its laws, drove Customer B's 100 MHz hardened build** at M = 2,048 (ISSP round trip 0.55 ms). We read this as evidence that the L4 laws are independent of the build.
+**The same GUI, unchanged in its laws, drove Customer B's 100 MHz hardened build** at NMAX = 2,048 (ISSP round trip 0.55 ms). We read this as evidence that the L4 laws are independent of the build.
 
 **WPMS Lab**, built on L4, adds chirp, Schroeder phases (crest 26.81 → 5.60 dB), lobe offset and windows. Phase A V-L1 … V-L4 passed. The architect uses it regularly on the board, and it runs very stably. Its formal board session, with a recording for Build Log #6, is still to come.
 

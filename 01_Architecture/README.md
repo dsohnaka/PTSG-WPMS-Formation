@@ -4,7 +4,8 @@
 
 | File | Status | What it is |
 |---|---|---|
-| `PTSG_WPMS_Formation_Decision_Register_W_v0_9.md` | **current**, rulings through 2026-12-14 | The profile's law, as v0.8, plus the group's **Charter** (§0.5) and the **Harvest Ledger** (§11: techniques learned from customers, classed by destination; finding F-ACC). / 台帳 W（職掌・収穫台帳） |
+| `PTSG_WPMS_Formation_Decision_Register_W_v0_9_1.md` | **current**, 2026-12-16 | v0.9 with errata (M = modules, NMAX = rotors per module; 255.65 s / 124.83 ms, not the rounded 256 s / 125 ms), the customer's symbol table, its reply of 2026-12-15 (PR-11) and W-R33 (REJECT codes for 7b, open). / 正誤版 |
+| `PTSG_WPMS_Formation_Decision_Register_W_v0_9.md` | superseded by v0.9.1; rulings through 2026-12-14 | The profile's law, as v0.8, plus the group's **Charter** (§0.5) and the **Harvest Ledger** (§11: techniques learned from customers, classed by destination; finding F-ACC). / 台帳 W（職掌・収穫台帳） |
 | `PTSG_WPMS_Formation_Decision_Register_W_v0_8.md` | superseded by v0.9; as built, rulings through 2026-10-04 | The profile's law: pins (§0), rulings (§2), every disposition keyed to a master ID (§3), E-taxonomy (§4), verification items (§6), customer-requirement dispositions and profile requirements (§7), discrepancy shelf (§8), evidence (§9). / 台帳 W |
 | `L2_Formation_Register_Map_v0_4.md` | draft, as built | Deliverable 1: register file, instruction rows (STP, BCP), 9-bit L2 address space, write windows, block format, inbox and sweep word, error rows. / レジスタマップ |
 | `Deliverable2_L1_Consumer_Interface_v0_2.md` | draft, as built | Deliverable 2: the bundle, the lanes to L1, timing, guarantees, acceptance conditions. / L1 消費者 IF |

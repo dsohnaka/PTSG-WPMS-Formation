@@ -87,7 +87,7 @@
   "Customer B derived from the profile: Core as single-edge FSM (score as state table, prescaler gone; 21,299 clocks equal); ISA subset, ΣN lookahead off, inbox RAM; seven retimings each proved equal: 64, 83, 84, 90, 91.3, 87, 89, 92.3, 91.2 MHz",
   "One fit went backwards after removing a known critical path: single fits spread by a few MHz; judge a step by the path report",
   "F-ACC: under the discipline every worst path converged on the single accumulator; retiming moves the arms, not the meeting point; ceiling about 91-92 MHz on a subset build",
-  "Leaving the discipline: a score-specialized pipelined FSM without decode or accumulator reached 112.42 MHz; on silicon M=2,048, envelope 125 ms = 256/2048 s, main lobe 256 s; GUI unchanged. Costs: one score only; double fixation; no ΣN backstop before 7b",
+  "Leaving the discipline: a score-specialized pipelined FSM without decode or accumulator reached 112.42 MHz; on silicon NMAX=2,048, envelope nulls ≈125 ms (predicted 124.83 ms), main lobe ≈4 min 16 s (predicted 255.65 s); GUI unchanged. Costs: one score only; double fixation; no ΣN backstop before 7b",
   "The architect answered one level above the amanuensis's framing: customers multiply, use freely, are feedback; we improve and feed upstream. A customer's target is the customer's work; hardening is not ours; a general hardening tool could be",
   "Harvest sorted by destination: K, S, U, L, T, V; seven K rows and part of an eighth will raise the reference within the discipline",
   "Consequences: W-R18 withdrawn; 7b first; letter to the customer: L2 complete at 50 MHz, 100 MHz theirs with the harvest, L1 consent, L4 proven, L3 requirements asked (L3-1..L3-8), a general L3 Formation offered"
@@ -128,7 +128,7 @@
   "host_gui_2026-10-15": "04_Verification_Evidence/reports/gui_board.md: ISSP 0.41 ms mean; 1,826 updates/s; 374 GOs/s; REJECT[0] 0; replays 67,816 and 9,571 samples equal",
   "lab_phase_a_2026-10-19": "04_Verification_Evidence/reports/lab_v1.md: V-L1..V-L4 green",
   "customer_B_fmax_walk": "Register W v0.9 §11.2: ≈52 → 64 → 83 → 84 → 90 → 91.3 → 87 → 89 → 92.3 → 91.2 → 112.42 MHz",
-  "customer_B_silicon_2026-12-13": "M=2,048; envelope 125 ms; main lobe 256 s; GO_SEQ=APPLIED_SEQ=1,401; REJECT0 0; ISSP 0.55 ms",
+  "customer_B_silicon_2026-12-13": "NMAX=2,048; envelope nulls ≈125 ms (predicted 124.83 ms); main lobe ≈4 min 16 s (predicted 255.65 s); GO_SEQ=APPLIED_SEQ=1,401; REJECT0 0; ISSP 0.55 ms",
   "customer_B_conformance": "Core 21,299 clocks; Formation 1,350; L1 22,703; 0 mismatches"
  },
  "pitfalls": [
@@ -171,5 +171,10 @@
   "E — Hardening tool (later): generate Core FSM and Formation FSM from one validated score, with the equivalence bench",
   "F — WPMS Lab board session B-L and recording, for Build Log #6"
  ],
- "closing_note": "The profile was finished as a machine and then found to be a beginning: what a customer learns by leaving it is what the profile must learn to keep."
+ "closing_note": "The profile was finished as a machine and then found to be a beginning: what a customer learns by leaving it is what the profile must learn to keep.",
+ "errata_2026-12-16": [
+  "M = 2,048 corrected to NMAX = 2,048 (M is the number of modules in the customer's Layer 1)",
+  "125 ms / 256 s were rounded readings; predicted 124.83 ms / 255.65 s from the test origin's integers; no deviation",
+  "recorded in Register W v0.9.1"
+ ]
 }
