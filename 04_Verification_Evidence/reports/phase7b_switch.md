@@ -170,15 +170,76 @@ Expected: **every mutant killed**, none stale.
 
 ## 3. What changed / 変更内容
 
-*(after the change)*
+**`hw/switch/wpms_switch.v` RH004** (the header's REFUSALS and CHOICES rewritten):
+- **The LE0 shadow.** `le0n_st[7:0]` holds the staged sign of INBOX[b][+0x5], written with the slot. `le0n_fu[7:0]` holds the sign once every fired item has landed. Both are kept exactly like the N shadow:
+  - a GO that fires block b with COMMIT bit 5 lands the staged sign (`go_land5`, like `go_land` for bit 0); a go-now uses its own bit 5;
+  - both are 0 after reset.
+- **The check, split per entry.** The loop of RH002/RH003 is kept. Beside it, per entry q < P, three flags: a repeat of an earlier entry, N not valid, LE0 < 0.
+  - `go_bad` = the old check (unchanged), or any listed LE0 < 0.
+  - The code is chosen in the order 0x15/3 → 0x15/1 → 0x12 → 0x15/2 → 0x16, with the block of the lowest flagged q. It feeds only LAST_REJECT, not the path into the fire.
+- **LAST_REJECT** (0x038, 21 bits, R/W1C): set with every refusal (code, detail, port, module 0, block); cleared bit by bit by a write, which is never refused. REJECT[p] counts as before.
+- **A refused GO** applies nothing, is not counted in GO_SEQ, and **leaves its items armed**.
+  - A refused go-now of a block stages its mask and arms the block, as COMMIT bit 30 would.
+  - A refused go-now of the sweep word arms it.
+- **OWNER** (0x020): a write disarms every armed, unfired item **but those port 3 armed** (§5 D1′, SD-20).
+- **CONFIG[31:24] = N_MIN** (0x20). VERSION unchanged (0x0001_0000).
+- **Codes** at every refusal site: 0x02 frozen; 0x04 read-only, reserved or unmapped, slot +0xD/+0xE, TEST_ORIGIN from port 3; the GO check's code.
+
+**Tools:**
+- `switch_model.py` RH002 — the same rules, written from the brief and §0, not from the RTL.
+- `cosim_switch.py` RH002:
+  - case `reject` follows the new rule;
+  - new case `codes` (E2–E5, with hand-written expectations), `rom7b` (port 3's 0x04), `board7b` (the transactions of the board check, §4) and `random7b` (E6);
+  - every run reports its refusals by code.
+- `cosim_switch_mutants.py` RH004 — W3 restated; W16 gives way to W28; W24–W34 added.
+- `cosim_board.py` RH002 — case `ew6` expects the GO-time refusal (D2).
+- `run_phase5.sh` RH002 — runs the new cases.
+- New: `hw/tools/host/wpms_phase7b_check.tcl`, the board check of §4.
+
+**Not changed:**
+- the Formation, the L1, the Core, the sequencer;
+- the ROM's list and its images (§5 D1′);
+- the host tools `gui/` and `lab/`, and `wpms_issp_host.tcl`.
 
 ## 4. Board check (the architect, about 5 minutes) / 実機確認
 
-*(after the change)*
+On the new 50 MHz image, right after programming:
+
+1. **The test origin** plays as before.
+2. **Run the check script.** From `build/quartus`:
+   ```
+   quartus_stp -t host/wpms_phase7b_check.tcl > check_7b.log
+   ```
+   Rerun `make_quartus_project.py` first, or copy `hw/tools/host/wpms_phase7b_check.tcl` into `build/quartus/host/`. The script:
+   - reads CONFIG (expected `2003F081`: N_MIN 32);
+   - stages SWEEP with P = 9, arms it and GOs. Expected: LAST_REJECT `00000315` (code 0x15, detail 3, port 0), REJECT[0] + 1, GO_SEQ + 0, SWEEP_COMMIT armed;
+   - writes OWNER with its own value. SWEEP_COMMIT then reads `00000000` (disarmed);
+   - puts the staged sweep word back, and clears LAST_REJECT and REJECT[0] with 0xFFFF_FFFF.
+
+   Every line it prints ends in `ok`. **The sound does not change.**
+3. **The GUI** opened briefly: REJECT[0] shows "+0 since connect".
+
+The same transactions run in RTL-SIM as case `board7b`: 20/20 expectations, the sound unchanged, at both budgets (§2).
+
+**和文.** 新しい 50 MHz イメージを書き込んだら、次の順に確認してほしい（約 5 分）。
+- 試験原点が鳴ることを確かめる。
+- `host/wpms_phase7b_check.tcl` を実行する。意図的に 1 回拒否させ（P = 9）、コード 0x15/3 を読み、OWNER で解除し、最後にすべて消す。各行が `ok` で終われば合格で、音は変わらない。
+- GUI を開き、REJECT[0] が「+0 since connect」であることを見る。
 
 ## 5. Deviations / 逸脱
 
-*(after the change)*
+1. **D1′ — D1's remedy replaced, after rereading SD-20.**
+   - §0 D1 chose to move OWNER to the front of the ROM's list. That was built and passed, then withdrawn before this report.
+   - The discrepancy log already holds the architect's ruling on SD-20 (2026-10-01): "**a change of owner does not disarm the ROM's own items**".
+   - **Realized instead:** an OWNER write disarms every armed, unfired item except those port 3 armed. The ROM's list and its four images are **unchanged** (`gen_switch_rom.py --check`: identical).
+   - Two consequences:
+     - E1 holds without D1's exception: even the ROM's transactions and their inbox writes are identical to today's (§2).
+     - A KEY[1] or TEST_ORIGIN replay disarms the host's armed, unfired items when its OWNER write executes. That write comes after the ROM's arms, and its GO_ALL then fires only the ROM's items. Today, GO_ALL fired the host's armed items too.
+   - Mutant W34 (the ROM's items disarmed too) is caught by `origin`. §6 Q4 is reworded.
+2. **The ROM's list has 21 writes, not 22** (§0 D1). 22 is the test image's, with its extra TEST_ORIGIN.
+3. **E1: CONFIG differs, by design.** E1 said "port-0 answers identical to today's". The one exception is CONFIG, which now carries N_MIN in [31:24] (brief §2.3; E2 r). The comparison maps the baseline's CONFIG reads (0x0003_F081 → 0x2003_F081, 0x0008_0081 → 0x2008_0081) before comparing; nothing else differs.
+4. **A wrong expectation of my own, caught by the first run.** In case `codes`, steps (i) and (k) first used block 3 as "N never written". The E4 step before them had written and fired block 3, so the switch and the model answered correctly (0x15/2 and 0x16), and my expectation was wrong. The steps use block 7 (never written) since. The §1 table names no block for (i) and (k), so it is unchanged.
+5. **E11's "tens of ALMs"** cannot be checked here. The Yosys ESTIMATE for `wpms_switch` is +167 6-LUTs (2,794 → 2,961) and +37 FF (1,275 → 1,312; 16 for the LE0 shadow, 21 for LAST_REJECT). On the third fit Yosys's LUT count overstated the Fitter's ALMs by far (fit-3 observation, H7), so the Fitter's number is the one to record.
 
 ## 6. Questions to carry to the customer / 顧客への質問
 
@@ -187,4 +248,4 @@ Not waited for.
 1. **Q1.** 0x04 for writes to read-only, reserved or unmapped words: accept, or another code?
 2. **Q2.** Does a same-value OWNER write count as "changing an owner", and so disarm? If not, what is the writer's way out of a refused GO while its items stay armed?
 3. **Q3.** The precedence of codes when one GO fails several checks: 0x15/3 → 0x15/1 → 0x12 → 0x15/2 → 0x16. Accept?
-4. **Q4 (D1).** The ROM's list now writes OWNER before it stages and arms block 0, so that its own OWNER write does not disarm what it armed. A KEY[1] replay therefore disarms the host's armed, unfired items. Is that the intended meaning of "test origin"?
+4. **Q4 (D1′, SD-20).** An OWNER write spares the items port 3 armed, so the ROM's list works as written. A KEY[1] or TEST_ORIGIN replay, through the ROM's OWNER write, disarms the host's armed, unfired items before its GO_ALL. Is that the intended meaning of "test origin"? (§0 D1 had first proposed reordering the ROM's list; it was withdrawn under SD-20's ruling, §5.)

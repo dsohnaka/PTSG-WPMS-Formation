@@ -26,12 +26,17 @@
 //    GO[0]   the items this port armed       GO[1]  GO_ALL: every armed item
 //    KEY[0]  GO_ALL                          bit 31 of COMMIT / SWEEP_COMMIT:
 //                                            go-now, this item alone
-//  Every GO is checked before it fires (PR-1, PR-2, §5.4.4) against the state
-//  that all earlier GOs leave: the sweep word then in effect has P <= 8, no
-//  block twice among its first P entries, every listed block's N in
-//  [N_MIN, NMAX] (the build's: EW2's range) and the sum of those N <= NMAX.
-//  A GO that fails is refused and the items it would fire are disarmed (back
-//  to staged); GO_SEQ counts the GOs that pass, empty ones included.
+//  Every GO is checked before it fires (PR-1, PR-2, PR-3, §5.4.4) against the
+//  state that all earlier GOs leave: the sweep word then in effect has P <= 8,
+//  no block twice among its first P entries, every listed block's N in
+//  [N_MIN, NMAX] (the build's: EW2's range), the sum of those N <= NMAX, and
+//  no listed block with LE0 < 0 (EW6; RH004: a shadow of LE0's sign, kept like
+//  the N shadow). A GO that fails is refused with the customer's code (W-R33,
+//  LAST_REJECT below), applies nothing, is not counted in GO_SEQ, and its items
+//  STAY ARMED, and so frozen (RH004; W-R33 provisional). A write to OWNER
+//  disarms every armed, unfired item but the ROM's own (port 3's, SD-20's
+//  ruling of 2026-10-01): the writer's way out (Ch.5 §5.5).
+//  GO_SEQ counts the GOs that pass, empty ones included.
 //
 //  HAND-OVER. The fired set is written into the Formation's armed flags in ONE
 //  clock (inbox port 0x9F, Formation RH004; a go-now uses its own item's arm
@@ -48,12 +53,33 @@
 //  n + 1, n being the take's strobe.
 //  SAMPLE n: strobes since reset; the sweep a strobe starts bears its count.
 //
-//  CHOICES where Ch.5 is silent (reports/phase5_switch.md §4.4): a refused GO
-//  disarms its items; writes to read-only, reserved or unmapped words are
-//  refused and counted; OWNER is kept but not enforced (the two ports built
-//  are the privileged ones, SD-20); after reset every block's N counts as
-//  unknown (0) until written; INSPECT_L = the L1's Q.30 level >> 4, saturated
-//  to Q6.26; CONFIG[31:24] = 0; VERSION = 0x0001_0000 (Ch.5 v1.0).
+//  REFUSALS (RH004, W-R33; reports/phase7b_switch.md). Each refused write counts
+//  once in REJECT[port] and sets LAST_REJECT (0x038, R/W1C): [7:0] code,
+//  [11:8] detail, [13:12] port, [17:14] module (0), [20:18] block.
+//    0x02    a write to a frozen (armed or fired) item
+//    0x04    a write to a read-only, reserved or unmapped word (our code)
+//    0x12    a listed block with N not in [N_MIN, NMAX] (or N unknown)
+//    0x15/1  a block twice among the first P entries (PR-1)
+//    0x15/2  the sum of N of the listed blocks > NMAX
+//    0x15/3  P > 8
+//    0x16    a listed block with LE0 < 0
+//  0x01 and 0x03 are not produced (ports 1, 2 not built; OWNER not enforced).
+//
+//  CHOICES where Ch.5 is silent (reports/phase5_switch.md §4.4, phase7b_switch.md
+//  §0): one GO failing several checks reports the first of 0x15/3, 0x15/1,
+//  0x12, 0x15/2, 0x16; for 0x15/1, 0x12 and 0x16 the block field names the
+//  first offending entry (lowest q), else 0; a refused go-now arms its own
+//  item as an arm would (COMMIT: its mask staged); a write to OWNER, even with
+//  the value it holds, disarms every armed, unfired item (one word writes all
+//  nine owner fields) except those port 3 armed (SD-20: "a change of owner does
+//  not disarm the ROM's own items"; the ROM writes OWNER after arming block 0
+//  and the sweep word); TEST_ORIGIN from port 3 and a write to slot +0xD/+0xE
+//  (checked before the freeze) are 0x04; a write to LAST_REJECT is never
+//  refused; OWNER is kept but not enforced (the two ports built are the
+//  privileged ones, SD-20); after reset every block's N counts as unknown (0)
+//  until written, and LE0's sign as 0 (>= 0); INSPECT_L = the L1's Q.30 level
+//  >> 4, saturated to Q6.26; CONFIG[31:24] = N_MIN; VERSION = 0x0001_0000
+//  (Ch.5 v1.0; Ch.5 v1.1 will define LAST_REJECT and CONFIG[31:24]).
 // ----------------------------------------------------------------------------
 //  REVISION HISTORY(RH)
 //  001 2026-09-30       Claude Code   Add : First version (SILICON_BRIEF_2026-09-27 Phase 5).
@@ -69,6 +95,12 @@
 //                                          that use them check those first); the sum of N against NMAX by
 //                                          carry-save adders and one sign. Simulation checks compare both
 //                                          with RH002's text in every clock.
+//  004 2026-12-17       Claude Code   Add : GO-time data checks on the customer's REJECT codes (Phase 7b-1,
+//                                          W-R33): a shadow of LE0's sign and its check (0x16); coded
+//                                          refusals in LAST_REJECT (0x038, W1C); a refused GO leaves its
+//                                          items armed (a refused go-now arms its item); a write to OWNER
+//                                          disarms the armed, unfired items but port 3's (SD-20);
+//                                          CONFIG[31:24] = N_MIN.
 // ============================================================================
 `timescale 1ns/1ps
 
@@ -139,7 +171,8 @@ module wpms_switch #(
     localparam [31:0] ID       = 32'h5750_4D53;           // "WPMS"
     localparam [31:0] VERSION  = 32'h0001_0000;           // Ch.5 v1.0
     localparam [15:0] NMAX16   = NMAX;
-    localparam [31:0] CONFIG   = {8'd0, NMAX16, 4'd8, 4'd1};   // M = 1, 8 blocks, NMAX
+    localparam [7:0]  NMIN8    = N_MIN;
+    localparam [31:0] CONFIG   = {NMIN8, NMAX16, 4'd8, 4'd1};  // N_MIN (RH004), NMAX, 8 blocks, M = 1
     localparam integer RAW     = $clog2(ROM_DEPTH);
 
     // ======================================================================================
@@ -163,6 +196,8 @@ module wpms_switch #(
     reg  [95:0]  n_st_v;  reg [7:0] nv_st;  // staged N: low 12 bits; N in [N_MIN, NMAX]
     reg  [95:0]  n_fu_v;  reg [7:0] nv_fu;  // N once every fired item has landed
     reg  [27:0]  sw_fu;                   // sweep word once every fired item has landed
+    reg  [7:0]   le0n_st, le0n_fu;        // LE0 < 0: staged; once every fired item has landed (RH004)
+    reg  [20:0]  last_rej;                // LAST_REJECT (RH004)
 
     // ---- global registers ---------------------------------------------------------------------
     reg  [63:0]  sample_n;
@@ -236,6 +271,10 @@ module wpms_switch #(
                              cmask_v[51],  cmask_v[34],  cmask_v[17], cmask_v[0]};    // (slot N) per block
     // the blocks whose staged N the GO lands: fired with COMMIT bit 0 (a go-now: its own bit 0)
     wire [7:0]   go_land  = !x_a[9] ? (go_set[7:0] & cm0) : x_a[4] ? 8'd0 : (go_blk & {8{x_d[0]}});
+    wire [7:0]   cm5      = {cmask_v[124], cmask_v[107], cmask_v[90], cmask_v[73],    // COMMIT's bit 5
+                             cmask_v[56],  cmask_v[39],  cmask_v[22], cmask_v[5]};    // (slot LE0) per block
+    // RH004: the blocks whose staged LE0 sign the GO lands, the same way (COMMIT bit 5)
+    wire [7:0]   go_land5 = !x_a[9] ? (go_set[7:0] & cm5) : x_a[4] ? 8'd0 : (go_blk & {8{x_d[5]}});
 
     // ---- the state the GO would leave, and its check (PR-1, PR-2, §5.4.4) --------------------
     reg  [95:0] n_nx_v;  reg [7:0] nv_nx;
@@ -249,6 +288,7 @@ module wpms_switch #(
             end
         end
     end
+    wire [7:0]  le0n_nx = (go_land5 & le0n_st) | (~go_land5 & le0n_fu);   // RH004: LE0 < 0 after the GO
     wire [27:0] sw_nx = go_items[8] ? sw_st : sw_fu;
     // The first P entries of that sweep word, checked all at once (RH002). RH003: their
     // sum of N minus (NMAX + 1), reduced by carry-save adders to two words and added once;
@@ -257,17 +297,22 @@ module wpms_switch #(
     localparam [15:0] NEG_NMAX1 = -(NMAX + 1);
     reg         go_pr;                    // P > 8, a block twice (PR-1) or an N not valid (PR-2)
     reg  [127:0] gt;                      // entry q's N, 16 bits; 0 when q >= P
+    reg  [7:0]  e_rep, e_nv, e_le0;       // RH004, per entry q < P: a repeat of an earlier one; N not valid; LE0 < 0
     reg  [2:0]  bq, br;
     integer     q, r;
     always @* begin
         go_pr = (sw_nx[3:0] > 4'd8);
+        e_rep = 8'd0;  e_nv = 8'd0;  e_le0 = 8'd0;
         for (q = 0; q < 8; q = q + 1) begin
             bq = sw_nx[4 + 3*q +: 3];
             gt[16*q +: 16] = (q < sw_nx[3:0]) ? {4'd0, n_nx_v[12*bq +: 12]} : 16'd0;
             if (q < sw_nx[3:0] && !nv_nx[bq]) go_pr = 1'b1;                      // PR-2
+            if (q < sw_nx[3:0] && !nv_nx[bq]) e_nv[q] = 1'b1;
+            if (q < sw_nx[3:0] && le0n_nx[bq]) e_le0[q] = 1'b1;                 // PR-3 (RH004)
             for (r = 0; r < q; r = r + 1) begin
                 br = sw_nx[4 + 3*r +: 3];
                 if (q < sw_nx[3:0] && br == bq) go_pr = 1'b1;                    // PR-1: a block twice
+                if (q < sw_nx[3:0] && br == bq) e_rep[q] = 1'b1;
             end
         end
     end
@@ -287,7 +332,29 @@ module wpms_switch #(
     wire [31:0] gc3  = csa16(gc2a[31:16], gc2a[15:0], gc2b[31:16]);
     wire [31:0] gc4  = csa16(gc3[31:16],  gc3[15:0],  gc2b[15:0]);
     wire [15:0] go_low = gc4[31:16] + gc4[15:0];              // sum - (NMAX + 1), two's complement
-    wire        go_bad = go_pr || !go_low[15];                // ... >= 0: the sum is above NMAX
+    wire        go_le0 = |e_le0;                              // RH004: a listed block with LE0 < 0
+    wire        go_bad = go_pr || !go_low[15] || go_le0;      // ... >= 0: the sum is above NMAX
+
+    // ---- RH004: the code of a refused GO, first of 0x15/3, 0x15/1, 0x12, 0x15/2, 0x16 ----------
+    // {detail[3:0], code[7:0]} and the block of the first offending entry (lowest q)
+    function [2:0] first_blk;                                 // the block of the lowest q set in e
+        input [7:0] e;  input [27:0] w;
+        integer k;
+        begin
+            first_blk = 3'd0;
+            for (k = 7; k >= 0; k = k - 1) if (e[k]) first_blk = w[4 + 3*k +: 3];
+        end
+    endfunction
+    reg  [11:0] go_code;
+    reg  [2:0]  go_rblk;
+    always @* begin
+        go_rblk = 3'd0;
+        if (sw_nx[3:0] > 4'd8)    go_code = 12'h315;
+        else if (|e_rep)        begin go_code = 12'h115; go_rblk = first_blk(e_rep, sw_nx); end
+        else if (|e_nv)         begin go_code = 12'h012; go_rblk = first_blk(e_nv,  sw_nx); end
+        else if (!go_low[15])     go_code = 12'h215;
+        else                    begin go_code = 12'h016; go_rblk = first_blk(e_le0, sw_nx); end
+    end
 
     // ---- reads ----------------------------------------------------------------------------------
     wire signed [49:0] l26 = insp_L >>> 4;
@@ -319,6 +386,7 @@ module wpms_switch #(
                 8'h20: rd_v = {14'd0, owner0};
                 8'h30: rd_v = reject0;
                 8'h33: rd_v = reject3;
+                8'h38: rd_v = {11'd0, last_rej};                         // LAST_REJECT (RH004)
                 8'h40: rd_v = {16'd0, insp_pos_r, insp_mod};
                 8'h41: rd_v = insp_phase;
                 8'h42: rd_v = insp_l_q626;
@@ -396,18 +464,22 @@ module wpms_switch #(
     //  Requests, EXEC, the strobe, the mirror
     // ======================================================================================
     reg        rej_now, fire_now, swmax_clr;
+    reg [11:0] rcode;                     // RH004: {detail, code} of a refusal this clock (0x04 unless set)
+    reg [2:0]  rblk;
     reg [31:0] seq_nx;
     always @(posedge clk) begin
         ibx_we <= 1'b0;  ibx_hand <= 1'b0;
         clip_clear <= 2'b00;  minmax_clear <= 1'b0;  rom_start <= 1'b0;
         d_v <= 1'b0;
         rej_now = 1'b0;  fire_now = 1'b0;  swmax_clr = 1'b0;
+        rcode = 12'h004;  rblk = 3'd0;
         seq_nx = go_seq + 32'd1;
         if (rst) begin
             arm <= 9'd0;  arm_p3 <= 9'd0;  fired <= 9'd0;  fa <= 9'd0;  ft <= 9'd0;  ft_open <= 1'b0;
             fa_seq <= 32'd0;  ft_seq <= 32'd0;  n_take <= 32'd0;
             cmask_v <= 136'd0;  rtout_v <= 128'd0;  sw_st <= 28'd0;
             n_st_v <= 96'd0;  nv_st <= 8'd0;  n_fu_v <= 96'd0;  nv_fu <= 8'd0;  sw_fu <= 28'd0;
+            le0n_st <= 8'd0;  le0n_fu <= 8'd0;  last_rej <= 21'd0;
             sample_n <= 64'd0;  sample_hi <= 32'd0;  owner0 <= 18'd0;  insp_mod <= 4'd0;  insp_pos_r <= 12'd0;
             go_seq <= 32'd0;  applied_seq <= 32'd0;  applied_sample <= 32'd0;
             reject0 <= 32'd0;  reject3 <= 32'd0;  sweep_clocks_max <= 12'd0;
@@ -463,7 +535,9 @@ module wpms_switch #(
                 end else if (x_glob) begin
                     case (xo)
                         8'h08: if (x_d[1:0] != 2'b00) begin              // GO / GO_ALL
-                                   if (go_bad) begin rej_now = 1'b1; arm <= arm & ~go_items; end
+                                   if (go_bad) begin                       // refused: its items stay armed (RH004)
+                                       rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;
+                                   end
                                    else begin
                                        fire_now = 1'b1;
                                        ibx_we <= 1'b1;  ibx_addr <= 8'h9F;  ibx_wdata <= {23'd0, fired | go_items};
@@ -477,31 +551,38 @@ module wpms_switch #(
                         8'h19: minmax_clear <= 1'b1;
                         8'h1C: if (x_p3) rej_now = 1'b1;                  // the ROM cannot restart itself
                                else if (x_d[0] && !rom_busy) rom_start <= 1'b1;
-                        8'h20: owner0 <= x_d[17:0];
+                        8'h20: begin owner0 <= x_d[17:0]; arm <= arm & arm_p3; end   // disarms all but port 3's (RH004, SD-20)
                         8'h30: reject0 <= reject0 & ~x_d;
                         8'h31, 8'h32: ;                                  // ports not built: nothing to clear
                         8'h33: reject3 <= reject3 & ~x_d;
+                        8'h38: ;                                         // LAST_REJECT: W1C, below (RH004)
                         8'h40: begin insp_mod <= x_d[3:0]; insp_pos_r <= x_d[15:4]; end
                         default: rej_now = 1'b1;                          // read-only or unmapped
                     endcase
                 end else if (x_mod) begin
                     if (x_inbox) begin
-                        if (!x_slot_ok || frozen[xb]) rej_now = 1'b1;
+                        if (!x_slot_ok) rej_now = 1'b1;                    // +0xD, +0xE: 0x04
+                        else if (frozen[xb]) begin rej_now = 1'b1; rcode = 12'h002; end
                         else begin
                             ibx_we <= 1'b1;  ibx_addr <= {1'b0, xb, xi};  ibx_wdata <= x_d;
                             if (xi == 4'd0) begin n_st_v[12*xb +: 12] <= x_d[11:0]; nv_st[xb] <= x_inrange; end
+                            if (xi == 4'd5) le0n_st[xb] <= x_d[31];        // LE0's sign (RH004)
                         end
                     end else if (x_rtout) begin
-                        if (frozen[xb]) rej_now = 1'b1;
+                        if (frozen[xb]) begin rej_now = 1'b1; rcode = 12'h002; end
                         else begin
                             rtout_v[16*xb +: 16] <= x_d[15:0];
                             ibx_we <= 1'b1;  ibx_addr <= {5'b10000, xb};  ibx_wdata <= {16'd0, x_d[15:0]};
                         end
                     end else if (x_commit) begin
-                        if (frozen[xb]) rej_now = 1'b1;
+                        if (frozen[xb]) begin rej_now = 1'b1; rcode = 12'h002; end
                         else if (x_d[31]) begin                            // go-now: arm and fire this block
-                            if (go_bad) rej_now = 1'b1;
-                            else begin
+                            if (go_bad) begin                              // refused: armed as an arm would (RH004)
+                                rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;
+                                cmask_v[17*xb +: 17] <= x_d[16:0];
+                                ibx_we <= 1'b1;  ibx_addr <= {5'b10001, xb};  ibx_wdata <= {15'd0, x_d[16:0]};
+                                arm[xb] <= 1'b1;  arm_p3[xb] <= x_p3;
+                            end else begin
                                 fire_now = 1'b1;
                                 cmask_v[17*xb +: 17] <= x_d[16:0];
                                 ibx_we <= 1'b1;  ibx_addr <= {5'b10001, xb};  ibx_wdata <= {1'b0, 1'b1, 13'd0, x_d[16:0]};
@@ -512,16 +593,18 @@ module wpms_switch #(
                             if (x_d[30]) begin arm[xb] <= 1'b1; arm_p3[xb] <= x_p3; end
                         end
                     end else if (x_sweep) begin
-                        if (frozen[8]) rej_now = 1'b1;
+                        if (frozen[8]) begin rej_now = 1'b1; rcode = 12'h002; end
                         else begin
                             sw_st <= x_d[27:0];
                             ibx_we <= 1'b1;  ibx_addr <= 8'h90;  ibx_wdata <= {4'd0, x_d[27:0]};
                         end
                     end else if (x_swcmt) begin
-                        if (frozen[8]) rej_now = 1'b1;
+                        if (frozen[8]) begin rej_now = 1'b1; rcode = 12'h002; end
                         else if (x_d[31]) begin                            // go-now: the sweep word alone
-                            if (go_bad) rej_now = 1'b1;
-                            else begin
+                            if (go_bad) begin                              // refused: the sweep item armed (RH004)
+                                rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;
+                                arm[8] <= 1'b1;  arm_p3[8] <= x_p3;
+                            end else begin
                                 fire_now = 1'b1;
                                 ibx_we <= 1'b1;  ibx_addr <= 8'h91;  ibx_wdata <= 32'h4000_0000;
                             end
@@ -534,6 +617,7 @@ module wpms_switch #(
                     fired  <= fired | go_items;
                     arm    <= arm & ~go_items;
                     n_fu_v <= n_nx_v;  nv_fu <= nv_nx;  sw_fu <= sw_nx;
+                    le0n_fu <= le0n_nx;
                     go_seq <= seq_nx;
                     ibx_hand <= 1'b1;  ibx_seq <= seq_nx;
                 end
@@ -541,7 +625,11 @@ module wpms_switch #(
                     d_rej <= 1'b1;
                     if (x_p3) reject3 <= reject3 + 32'd1;
                     else      reject0 <= reject0 + 32'd1;
-                end else d_rej <= 1'b0;
+                    last_rej <= {rblk, 4'd0, x_p3 ? 2'd3 : 2'd0, rcode};   // block, module 0, port, detail, code
+                end else begin
+                    d_rej <= 1'b0;
+                    if (x_we && x_glob && xo == 8'h38) last_rej <= last_rej & ~x_d[20:0];   // W1C
+                end
             end
 
             // ---- the strobe: the Formation takes its armed flags, with this clock's write (mirror) ------
