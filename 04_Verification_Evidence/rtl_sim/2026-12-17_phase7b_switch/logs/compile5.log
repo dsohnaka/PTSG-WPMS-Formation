@@ -1,0 +1,25 @@
+03_Sample_Implementations/hw/core/ptsg_core_rh031p.v:311: warning: timescale for ptsg_core inherited from another file.
+03_Sample_Implementations/hw/l2/wpms_sequencer.v:44: ...: The inherited timescale is here.
+<ws>/PTSG-Core/03_Sample_Implementations/ai_friendly_vendor_wrappers/ptsg_imem/ptsg_imem.v:42: warning: timescale for ptsg_imem inherited from another file.
+03_Sample_Implementations/hw/l2/wpms_sequencer.v:44: ...: The inherited timescale is here.
+03_Sample_Implementations/hw/l2/wpms_l2_top.v:109: warning: input port stay_value is coerced to inout.
+03_Sample_Implementations/hw/l2/wpms_formation.v:358: warning: @* is sensitive to all 8 words in array 'cm_mask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:436: warning: @* is sensitive to all 8 words in array 'pmask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:436: warning: @* is sensitive to all 8 words in array 'cm_mask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:437: warning: @* is sensitive to all 8 words in array 'ib_n'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:437: warning: @* is sensitive to all 8 words in array 'st_n'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:554: warning: @* is sensitive to all 8 words in array 'pmask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:569: warning: @* is sensitive to all 8 words in array 'rtout'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:569: warning: @* is sensitive to all 16 words in array 'ib_rd_c'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:584: warning: @* is sensitive to all 8 words in array 'pmask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:588: warning: @* is sensitive to all 8 words in array 'cm_mask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:590: warning: @* is sensitive to all 8 words in array 'cm_mask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:702: warning: @* is sensitive to all 8 words in array 'cm_mask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:703: warning: @* is sensitive to all 8 words in array 'pmask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:704: warning: @* is sensitive to all 8 words in array 'cm_mask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:706: warning: @* is sensitive to all 8 words in array 'ib_n'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:708: warning: @* is sensitive to all 8 words in array 'pmask'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:708: warning: @* is sensitive to all 8 words in array 'ib_n'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:708: warning: @* is sensitive to all 8 words in array 'st_n'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:726: warning: @* is sensitive to all 8 words in array 'n_post_n'.
+03_Sample_Implementations/hw/l2/wpms_formation.v:726: warning: @* is sensitive to all 8 words in array 'n_post_n'.

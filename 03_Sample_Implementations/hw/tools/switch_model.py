@@ -18,10 +18,22 @@
 #   * within one clock: EXEC, then the writes presented in that clock, then
 #     the strobe (whose assignments win).
 #
+# REFUSALS (RH002, Phase 7b-1, W-R33): the customer's codes in LAST_REJECT
+# (0x038, R/W1C: code | detail << 8 | port << 12 | module << 14 | block << 18),
+# the GO check's precedence 0x15/3, 0x15/1, 0x12, 0x15/2, 0x16 (block = the
+# first offending entry for 0x15/1, 0x12, 0x16), a shadow of LE0's sign; a
+# refused GO leaves its items armed (a refused go-now arms its item); a write
+# to OWNER disarms the armed, unfired items but those port 3 armed (SD-20's
+# ruling: a change of owner does not disarm the ROM's own items). From the brief of
+# 2026-12-16 and reports/phase7b_switch.md §0, not from the RTL.
+#
 # Evidence class of what it checks: RTL-SIM (against Icarus). License: MIT.
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-09-30       Claude Code   Add : First version (SILICON_BRIEF Phase 5).
+# 002 2026-12-17       Claude Code   Add : Phase 7b-1 (wpms_switch RH004): coded refusals, LAST_REJECT, the
+#                                          LE0 shadow and its check, refused GOs stay armed, the OWNER
+#                                          disarm, CONFIG[31:24] = N_MIN.
 # ============================================================================
 ID, VERSION = 0x5750_4D53, 0x0001_0000
 MG_RATE_DEFAULT = 13_933
@@ -46,6 +58,7 @@ class Switch:
         self.rom_starts = []                       # EXEC cycles of TEST_ORIGIN writes (port 0)
         self.clears = []                           # (cycle, what, bits) of W-clear pulses
         self.swmax_clr = []
+        self.rejects = []                          # code | detail << 8 of every refusal, in order
         self.landed = False                        # inbox_taken rose since the last strobe
         self.reset()
 
@@ -57,6 +70,8 @@ class Switch:
         self.cmask, self.rtout, self.sw_st = [0] * 8, [0] * 8, 0
         self.n_st, self.nv_st = [0] * 8, [False] * 8
         self.n_fu, self.nv_fu, self.sw_fu = [0] * 8, [False] * 8, 0
+        self.le0n_st, self.le0n_fu = [False] * 8, [False] * 8     # LE0 < 0: staged; after every fired item
+        self.last_rej = 0
         self.sample_n = self.sample_hi = 0
         self.owner0 = self.insp_mod = self.insp_pos = 0
         self.go_seq = self.applied_seq = self.applied_sample = 0
@@ -74,27 +89,38 @@ class Switch:
 
     # ---- the GO check (PR-1, PR-2, Ch.5 §5.4.4) -------------------------------------------------
     def check(self, items, now_b=None, now_mask=None):
-        n, nv = list(self.n_fu), list(self.nv_fu)
+        """(code or 0, n, nv, le0n, sw): the state the GO would leave and the first failing check, in the
+        order 0x15/3, 0x15/1, 0x12, 0x15/2, 0x16; code = code | detail << 8 | block << 18."""
+        n, nv, le = list(self.n_fu), list(self.nv_fu), list(self.le0n_fu)
         for b in range(8):
             if b in items:
                 m = now_mask if b == now_b else self.cmask[b]
                 if m & 1:
                     n[b], nv[b] = self.n_st[b], self.nv_st[b]
+                if m >> 5 & 1:
+                    le[b] = self.le0n_st[b]
         sw = self.sw_st if 8 in items else self.sw_fu
         P = sw & 15
-        bad = P > 8
-        seen, total = set(), 0
-        for q in range(min(P, 8)):
-            blk = (sw >> (4 + 3 * q)) & 7
-            if blk in seen or not nv[blk]:
-                bad = True
-            seen.add(blk)
-            total += n[blk]
-        if total > self.nmax:
-            bad = True
-        return bad, n, nv, sw
+        entries = [(sw >> (4 + 3 * q)) & 7 for q in range(min(P, 8))]
+        rep = next((b for q, b in enumerate(entries) if b in entries[:q]), None)
+        inv = next((b for b in entries if not nv[b]), None)
+        neg = next((b for b in entries if le[b]), None)
+        total = sum(n[b] for b in entries)
+        if P > 8:
+            code = 0x315
+        elif rep is not None:
+            code = 0x115 | rep << 18
+        elif inv is not None:
+            code = 0x012 | inv << 18
+        elif total > self.nmax:
+            code = 0x215
+        elif neg is not None:
+            code = 0x016 | neg << 18
+        else:
+            code = 0
+        return code, n, nv, le, sw
 
-    def fire(self, cyc, items, n, nv, sw):
+    def fire(self, cyc, items, n, nv, le, sw):
         for it in items:
             if it == 8:
                 self.fired_snap[8] = ("sweep", self.sw_st)
@@ -103,7 +129,7 @@ class Switch:
                                        self.rtout[it])
         self.fired |= items
         self.arm -= items
-        self.n_fu, self.nv_fu, self.sw_fu = n, nv, sw
+        self.n_fu, self.nv_fu, self.sw_fu, self.le0n_fu = n, nv, sw, le
         self.go_seq += 1
         return self.go_seq
 
@@ -122,18 +148,17 @@ class Switch:
         p3 = port == 3
         if not we:
             return self.read(a, port), 0
-        rej = 0
+        rej = 0                                     # 0, or the refusal's code | detail << 8 | block << 18
         glob, mod, off = (a >> 8) == 0, (a >> 8) == 2, a & 0xFF
         if glob:
             if off == 0x08:
                 if d & 3:
                     items = set(self.arm) if d & 2 else {i for i in self.arm if (i in self.arm_p3) == p3}
-                    bad, n, nv, sw = self.check(items)
-                    if bad:
-                        rej = 1
-                        self.arm -= items
+                    code, n, nv, le, sw = self.check(items)
+                    if code:
+                        rej = code                  # the items stay armed
                     else:
-                        seq = self.fire(cyc, items, n, nv, sw)
+                        seq = self.fire(cyc, items, n, nv, le, sw)
                         self.present(cyc, 0x9F, self.vec(self.fired), seq)
             elif off == 0x10: self.mg_target = s32(d)
             elif off == 0x11: self.mg_rate = s32(d)
@@ -143,42 +168,54 @@ class Switch:
             elif off == 0x19: self.clears.append((cyc, "minmax", 1))
             elif off == 0x1C:
                 if p3:
-                    rej = 1
+                    rej = 0x004
                 elif d & 1:
                     self.rom_starts.append(cyc)            # ignored by the RTL if the ROM is playing
-            elif off == 0x20: self.owner0 = d & 0x3FFFF
+            elif off == 0x20:
+                self.owner0 = d & 0x3FFFF
+                self.arm = {i for i in self.arm if i in self.arm_p3}   # all owner fields written: the armed,
+                #   unfired items disarmed, but not the ROM's own (port 3's; SD-20's ruling of 2026-10-01)
             elif off == 0x30: self.reject[0] &= ~d & M32
             elif off in (0x31, 0x32): pass
             elif off == 0x33: self.reject[3] &= ~d & M32
+            elif off == 0x38: self.last_rej &= ~d & 0x1FFFFF
             elif off == 0x40: self.insp_mod, self.insp_pos = d & 15, (d >> 4) & 0xFFF
-            else: rej = 1
+            else: rej = 0x004
         elif mod:
             if off < 0x80:
                 b, i = off >> 4, off & 15
-                if i in (13, 14) or b in fz:
-                    rej = 1
+                if i in (13, 14):
+                    rej = 0x004
+                elif b in fz:
+                    rej = 0x002
                 else:
                     self.shadow[off] = d
                     self.present(cyc, off, d)
                     if i == 0:
                         self.n_st[b], self.nv_st[b] = d & 0xFFF, self.in_range(d)
+                    if i == 5:
+                        self.le0n_st[b] = bool(d >> 31)
             elif off >> 3 == 0x10:                                   # RTOUT
                 b = off & 7
-                if b in fz: rej = 1
+                if b in fz: rej = 0x002
                 else:
                     self.rtout[b] = d & 0xFFFF
                     self.present(cyc, 0x80 | b, d & 0xFFFF)
             elif off >> 3 == 0x11:                                   # COMMIT
                 b = off & 7
                 if b in fz:
-                    rej = 1
+                    rej = 0x002
                 elif d >> 31:                                        # go-now
-                    bad, n, nv, sw = self.check({b}, now_b=b, now_mask=d & 0x1FFFF)
-                    if bad:
-                        rej = 1
+                    code, n, nv, le, sw = self.check({b}, now_b=b, now_mask=d & 0x1FFFF)
+                    if code:                                         # refused: armed as an arm would
+                        rej = code
+                        self.cmask[b] = d & 0x1FFFF
+                        self.present(cyc, 0x88 | b, d & 0x1FFFF)
+                        self.arm.add(b)
+                        (self.arm_p3.add if p3 else self.arm_p3.discard)(b)
                     else:
                         self.cmask[b] = d & 0x1FFFF
-                        seq = self.fire(cyc, {b}, n, nv, sw)
+                        seq = self.fire(cyc, {b}, n, nv, le, sw)
                         self.present(cyc, 0x88 | b, (1 << 30) | (d & 0x1FFFF), seq)
                 else:
                     self.cmask[b] = d & 0x1FFFF
@@ -187,18 +224,21 @@ class Switch:
                         self.arm.add(b)
                         (self.arm_p3.add if p3 else self.arm_p3.discard)(b)
             elif off == 0x90:
-                if 8 in fz: rej = 1
+                if 8 in fz: rej = 0x002
                 else:
                     self.sw_st = d & 0xFFFFFFF
                     self.present(cyc, 0x90, d & 0xFFFFFFF)
             elif off == 0x91:
                 if 8 in fz:
-                    rej = 1
+                    rej = 0x002
                 elif d >> 31:
-                    bad, n, nv, sw = self.check({8})
-                    if bad: rej = 1
+                    code, n, nv, le, sw = self.check({8})
+                    if code:                                         # refused: the sweep item armed
+                        rej = code
+                        self.arm.add(8)
+                        (self.arm_p3.add if p3 else self.arm_p3.discard)(8)
                     else:
-                        seq = self.fire(cyc, {8}, n, nv, sw)
+                        seq = self.fire(cyc, {8}, n, nv, le, sw)
                         self.present(cyc, 0x91, 1 << 30, seq)
                 elif d >> 30 & 1:
                     self.arm.add(8)
@@ -206,12 +246,14 @@ class Switch:
             elif off == 0x99:
                 self.swmax_clr.append(cyc)
             else:
-                rej = 1
+                rej = 0x004
         else:
-            rej = 1
+            rej = 0x004
         if rej:
             self.reject[3 if p3 else 0] = (self.reject[3 if p3 else 0] + 1) & M32
-        return None, rej
+            self.last_rej = rej | (3 if p3 else 0) << 12
+            self.rejects.append(rej & 0xFFF)
+        return None, 1 if rej else 0
 
     def read(self, a, port):
         glob, mod, off = (a >> 8) == 0, (a >> 8) == 2, a & 0xFF
@@ -220,11 +262,12 @@ class Switch:
         if glob:
             if off == 0x0C:
                 self.sample_hi = (self.sample_n >> 32) & M32
-            return {0x00: ID, 0x01: VERSION, 0x02: (self.nmax & 0xFFFF) << 8 | 8 << 4 | 1,
+            return {0x00: ID, 0x01: VERSION, 0x02: self.n_min << 24 | (self.nmax & 0xFFFF) << 8 | 8 << 4 | 1,
                     0x03: 3 if port == 3 else 0, 0x09: self.go_seq, 0x0A: self.applied_seq,
                     0x0B: self.applied_sample, 0x0C: self.sample_n & M32, 0x0D: self.sample_hi,
                     0x10: self.mg_target & M32, 0x11: self.mg_rate & M32, 0x13: self.g_ctrl,
                     0x15: self.mute, 0x20: self.owner0, 0x30: self.reject[0], 0x33: self.reject[3],
+                    0x38: self.last_rej,
                     0x40: self.insp_pos << 4 | self.insp_mod}.get(off, 0)
         if mod:
             fz = self.frozen()

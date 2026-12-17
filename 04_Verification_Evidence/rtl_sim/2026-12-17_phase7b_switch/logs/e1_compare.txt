@@ -1,0 +1,101 @@
+e1_compare.py: each E1 run's bench events (res.txt) against the baseline run of 2026-12-17 on main 411ec90 (CONFIG mapped)
+== origin_50_1
+  every event of the run (933), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 858 identical: True
+  port-0 transactions: 35 identical: True
+  ROM GO_ALL EXEC clocks [116]: identical: True
+  port-3 writes and answers (as a set): 21 identical: True
+  hand-overs (clock, items, GO_SEQ): 1 identical: True
+  inbox writes outside the ROM's plays: 1 identical: True
+  inbox writes (address, data) as a set: 19 identical: True
+E1 compare: IDENTICAL
+== music_50_1
+  every event of the run (1070), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 713 identical: True
+  port-0 transactions: 189 identical: True
+  ROM GO_ALL EXEC clocks [116, 49074]: identical: True
+  port-3 writes and answers (as a set): 42 identical: True
+  hand-overs (clock, items, GO_SEQ): 6 identical: True
+  inbox writes outside the ROM's plays: 90 identical: True
+  inbox writes (address, data) as a set: 126 identical: True
+E1 compare: IDENTICAL
+== timing_50_1
+  every event of the run (5935), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 4374 identical: True
+  port-0 transactions: 974 identical: True
+  ROM GO_ALL EXEC clocks [116]: identical: True
+  port-3 writes and answers (as a set): 21 identical: True
+  hand-overs (clock, items, GO_SEQ): 62 identical: True
+  inbox writes outside the ROM's plays: 548 identical: True
+  inbox writes (address, data) as a set: 566 identical: True
+E1 compare: IDENTICAL
+== bridge_50_1
+  every event of the run (662), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 366 identical: True
+  port-0 transactions: 77 identical: True
+  ROM GO_ALL EXEC clocks [116, 2655, 5804, 8954, 15270]: identical: True
+  port-3 writes and answers (as a set): 105 identical: True
+  hand-overs (clock, items, GO_SEQ): 6 identical: True
+  inbox writes outside the ROM's plays: 24 identical: True
+  inbox writes (address, data) as a set: 114 identical: True
+E1 compare: IDENTICAL
+== origin_100_1
+  every event of the run (933), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 858 identical: True
+  port-0 transactions: 35 identical: True
+  ROM GO_ALL EXEC clocks [120]: identical: True
+  port-3 writes and answers (as a set): 21 identical: True
+  hand-overs (clock, items, GO_SEQ): 1 identical: True
+  inbox writes outside the ROM's plays: 1 identical: True
+  inbox writes (address, data) as a set: 19 identical: True
+E1 compare: IDENTICAL
+== music_100_1
+  every event of the run (1063), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 706 identical: True
+  port-0 transactions: 189 identical: True
+  ROM GO_ALL EXEC clocks [120, 95939]: identical: True
+  port-3 writes and answers (as a set): 42 identical: True
+  hand-overs (clock, items, GO_SEQ): 6 identical: True
+  inbox writes outside the ROM's plays: 90 identical: True
+  inbox writes (address, data) as a set: 126 identical: True
+E1 compare: IDENTICAL
+== timing_100_1
+  every event of the run (5954), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 4393 identical: True
+  port-0 transactions: 974 identical: True
+  ROM GO_ALL EXEC clocks [120]: identical: True
+  port-3 writes and answers (as a set): 21 identical: True
+  hand-overs (clock, items, GO_SEQ): 62 identical: True
+  inbox writes outside the ROM's plays: 548 identical: True
+  inbox writes (address, data) as a set: 566 identical: True
+E1 compare: IDENTICAL
+== bridge_100_1
+  every event of the run (662), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 366 identical: True
+  port-0 transactions: 77 identical: True
+  ROM GO_ALL EXEC clocks [120, 4726, 10992, 17258, 29810]: identical: True
+  port-3 writes and answers (as a set): 105 identical: True
+  hand-overs (clock, items, GO_SEQ): 6 identical: True
+  inbox writes outside the ROM's plays: 24 identical: True
+  inbox writes (address, data) as a set: 114 identical: True
+E1 compare: IDENTICAL
+== origin_50_1 --rom-extra
+  every event of the run (934), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 858 identical: True
+  port-0 transactions: 35 identical: True
+  ROM GO_ALL EXEC clocks [121]: identical: True
+  port-3 writes and answers (as a set): 22 identical: True
+  hand-overs (clock, items, GO_SEQ): 1 identical: True
+  inbox writes outside the ROM's plays: 1 identical: True
+  inbox writes (address, data) as a set: 19 identical: True
+E1 compare: IDENTICAL
+== evidence_50_1
+  every event of the run (161), CONFIG mapped: identical: True
+  events other than transactions and inbox writes: 61 identical: True
+  port-0 transactions: 41 identical: True
+  ROM GO_ALL EXEC clocks [116]: identical: True
+  port-3 writes and answers (as a set): 21 identical: True
+  hand-overs (clock, items, GO_SEQ): 2 identical: True
+  inbox writes outside the ROM's plays: 20 identical: True
+  inbox writes (address, data) as a set: 38 identical: True
+E1 compare: IDENTICAL

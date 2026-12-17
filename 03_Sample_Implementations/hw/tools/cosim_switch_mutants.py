@@ -14,6 +14,11 @@
 # 002 2026-10-03       Claude Code   Chg : W5 follows wpms_switch RH002 (the PR-1 check, now pairwise).
 # 003 2026-10-03       Claude Code   Chg : W2, W4, W5 follow wpms_switch RH003 (the same defects in the
 #                                          restructured text); Add : W23, the landed blocks of a go-now.
+# 004 2026-12-17       Claude Code   Chg : W3 follows wpms_switch RH004 (the same defect); W16 ("a refused GO
+#                                          leaves its items armed") is now the rule and gives way to W28, its
+#                                          inverse. Add : W24-W34, the Phase 7b-1 defects (phase7b_switch.md E7;
+#                                          W34: SD-20, the ROM's own items spared by an OWNER write). W2 runs
+#                                          on goall7b: with SD-20's exception random no longer reaches it.
 # ============================================================================
 import argparse, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -28,9 +33,10 @@ MUTANTS = [
      "ibx_wdata <= {23'd0, fired | go_items};", "ibx_wdata <= {23'd0, go_items};", "random"),
     ("W2", "switch", "wpms_switch.v", "GO_ALL fires only the issuing port's items",
      "wire [8:0]   go_set   = x_d[1] ? arm : (arm & (x_p3 ? arm_p3 : ~arm_p3));",
-     "wire [8:0]   go_set   = (arm & (x_p3 ? arm_p3 : ~arm_p3));", "random"),
+     "wire [8:0]   go_set   = (arm & (x_p3 ? arm_p3 : ~arm_p3));", "goall7b"),
     ("W3", "switch", "wpms_switch.v", "inbox slots writable while their block is armed (no freeze)",
-     "if (!x_slot_ok || frozen[xb]) rej_now = 1'b1;", "if (!x_slot_ok) rej_now = 1'b1;", "reject"),
+     "else if (frozen[xb]) begin rej_now = 1'b1; rcode = 12'h002; end",
+     "else if (1'b0) begin rej_now = 1'b1; rcode = 12'h002; end", "reject"),
     ("W4", "switch", "wpms_switch.v", "the sum of N checked against NMAX + 64",
      "localparam [15:0] NEG_NMAX1 = -(NMAX + 1);", "localparam [15:0] NEG_NMAX1 = -(NMAX + 65);", "reject"),
     ("W5", "switch", "wpms_switch.v", "PR-1 not checked (a block twice in the sweep word)",
@@ -57,9 +63,6 @@ MUTANTS = [
      "ibx_wdata <= {1'b0, 1'b1, 13'd0, x_d[16:0]};", "ibx_wdata <= {15'd0, x_d[16:0]};", "reject"),
     ("W15", "switch", "wpms_switch.v", "RTOUT forwarded to the neighbouring block",
      "ibx_addr <= {5'b10000, xb};", "ibx_addr <= {5'b10000, xb ^ 3'd1};", "music"),
-    ("W16", "switch", "wpms_switch.v", "a refused GO leaves its items armed",
-     "if (go_bad) begin rej_now = 1'b1; arm <= arm & ~go_items; end",
-     "if (go_bad) begin rej_now = 1'b1; end", "reject"),
     ("W17", "switch", "wpms_switch.v", "an empty take never publishes APPLIED",
      "if (ft_seq != applied_seq) begin", "if (ft != 9'd0 && ft_seq != applied_seq) begin", "random"),
     ("W18", "switch", "wpms_switch.v", "INBOX reads one slot off",
@@ -76,6 +79,39 @@ MUTANTS = [
      "8'h1C: if (x_p3) rej_now = 1'b1;", "8'h1C: if (1'b0) rej_now = 1'b1;", "origin+rom"),
     ("W23", "switch", "wpms_switch.v", "a go-now of a block lands its staged N whatever COMMIT bit 0 says",
      "x_a[4] ? 8'd0 : (go_blk & {8{x_d[0]}});", "x_a[4] ? 8'd0 : go_blk;", "reject"),
+    ('W24', "switch", "wpms_switch.v", 'the LE0 check dropped (0x16 never raised)',
+     "if (q < sw_nx[3:0] && le0n_nx[bq]) e_le0[q] = 1'b1;",
+     "if (1'b0) e_le0[q] = 1'b1;", 'codes'),
+    ('W25', "switch", "wpms_switch.v", 'codes 0x12 and 0x16 swapped',
+     "        else if (|e_nv)         begin go_code = 12'h012; go_rblk = first_blk(e_nv,  sw_nx); end\n        else if (!go_low[15])     go_code = 12'h215;\n        else                    begin go_code = 12'h016; go_rblk = first_blk(e_le0, sw_nx); end\n",
+     "        else if (|e_nv)         begin go_code = 12'h016; go_rblk = first_blk(e_nv,  sw_nx); end\n        else if (!go_low[15])     go_code = 12'h215;\n        else                    begin go_code = 12'h012; go_rblk = first_blk(e_le0, sw_nx); end\n", 'codes'),
+    ('W26', "switch", "wpms_switch.v", 'the precedence broken: the sum of N (0x15/2) before an invalid N (0x12)',
+     "        else if (|e_nv)         begin go_code = 12'h012; go_rblk = first_blk(e_nv,  sw_nx); end\n        else if (!go_low[15])     go_code = 12'h215;\n",
+     "        else if (!go_low[15])     go_code = 12'h215;\n        else if (|e_nv)         begin go_code = 12'h012; go_rblk = first_blk(e_nv,  sw_nx); end\n", 'codes'),
+    ('W27', "switch", "wpms_switch.v", 'a refused GO counted in GO_SEQ',
+     "                                       rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;\n",
+     "                                       rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;  go_seq <= seq_nx;\n", 'codes'),
+    ('W28', "switch", "wpms_switch.v", 'a refused GO disarms its items (the old behaviour; replaces W16)',
+     "                                       rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;\n",
+     "                                       rej_now = 1'b1;  rcode = go_code;  rblk = go_rblk;  arm <= arm & ~go_items;\n", 'codes'),
+    ('W29', "switch", "wpms_switch.v", 'a write to OWNER without the disarm',
+     "8'h20: begin owner0 <= x_d[17:0]; arm <= arm & arm_p3; end",
+     "8'h20: begin owner0 <= x_d[17:0]; end", 'codes'),
+    ('W34', "switch", "wpms_switch.v", "a write to OWNER disarms the ROM's own items too (SD-20 broken)",
+     "8'h20: begin owner0 <= x_d[17:0]; arm <= arm & arm_p3; end",
+     "8'h20: begin owner0 <= x_d[17:0]; arm <= 9'd0; end", 'origin'),
+    ('W30', "switch", "wpms_switch.v", 'the block field from the highest offending q, not the lowest',
+     'for (k = 7; k >= 0; k = k - 1) if (e[k])',
+     'for (k = 0; k <= 7; k = k + 1) if (e[k])', 'codes'),
+    ('W31', "switch", "wpms_switch.v", 'LAST_REJECT set, not cleared, by a write (no W1C)',
+     'last_rej <= last_rej & ~x_d[20:0];',
+     'last_rej <= last_rej | x_d[20:0];', 'codes'),
+    ('W32', "switch", "wpms_switch.v", 'a refused go-now leaves its block unarmed',
+     "arm[xb] <= 1'b1;  arm_p3[xb] <= x_p3;",
+     'arm_p3[xb] <= x_p3;', 'codes'),
+    ('W33', "switch", "wpms_switch.v", 'CONFIG without N_MIN in [31:24]',
+     "{NMIN8, NMAX16, 4'd8, 4'd1}",
+     "{8'd0, NMAX16, 4'd8, 4'd1}", 'origin'),
 ]
 
 

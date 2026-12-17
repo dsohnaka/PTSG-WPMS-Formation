@@ -1,0 +1,35 @@
+cosim_switch_mutants: one defect per scratch copy — evidence class RTL-SIM
+  W1  KILLED    a GO's hand-over carries only its own items (earlier fired items dropped)  ->  FAIL transaction at 35389 port 0 W 201 D4EE8F76: RTL 00000000 rej 1 / model 00000000 rej 0
+  W2  KILLED    GO_ALL fires only the issuing port's items  ->  FAIL simulator:            551110000 wpms_switch: ERROR GO items 000 landed 00 against RH002's 101 01
+  W3  KILLED    inbox slots writable while their block is armed (no freeze)  ->  FAIL transaction at 3536 port 0 W 211 00000007: RTL 00000000 rej 0 / model 00000000 rej 1
+  W4  KILLED    the sum of N checked against NMAX + 64  ->  FAIL simulator:            191030000 wpms_switch: ERROR GO sum 1040: the reduced check says 0
+  W5  KILLED    PR-1 not checked (a block twice in the sweep word)  ->  FAIL Formation error EW5 at clock 10485
+  W6  KILLED    PR-2 range closed below NMAX (N = NMAX refused)  ->  FAIL transaction at 116 port 3 W 008 00000002: RTL 00000000 rej 1 / model 00000000 rej 0
+  W7  KILLED    APPLIED_SAMPLE one sweep early  ->  FAIL transaction at 16698 port 0 R 00B 00000000: RTL 0000000E rej 0 / model 0000000F rej 0
+  W8  KILLED    the apply step clears every fired item, not the take's  ->  FAIL Formation error EW2 at clock 108307
+  W9  KILLED    the take mirror ignores a write presented in the strobe clock  ->  FAIL inbox-port writes differ from the model's at #181: RTL (65826, 159, 0) / model (64784, 159, 0) (566 vs 566)
+  W10 KILLED    the Formation's take ignores an arm write in the strobe clock (RH004 undone)  ->  FAIL sweep at strobe 66666: 4 bundles latched, not the Reference's 4
+  W11 KILLED    the bridge takes the fields as soon as it sees the toggle (no settling)  ->  FAIL host write 040 00008298 (probe 00000000 rej 0) does not match port 0 [('X', 2164, 0, 1, 17, 0, 0, 0, 0), ('X', 2169, 0, 0, 17, 0, 0, 0,
+  W12 KILLED    a design reset forgets the editor's toggles (stale replay)  ->  FAIL host read 009 (probe 00000001) does not match port 0 [('X', 2561, 0, 1, 19, 0, 0, 0, 0)]
+  W13 KILLED    the ROM's end marker not recognised  ->  FAIL port 3 at 121: not the ROM's list
+  W14 KILLED    go-now forwards the mask without the arm bit (never handed over)  ->  FAIL inbox-port writes differ from the model's at #163: RTL (13749, 138, 544) / model (13749, 138, 1073742368) (164 vs 165)
+  W15 KILLED    RTOUT forwarded to the neighbouring block  ->  FAIL inbox-port writes differ from the model's at #14: RTL (87, 129, 3) / model (87, 128, 3) (126 vs 126)
+  W17 KILLED    an empty take never publishes APPLIED  ->  FAIL transaction at 12566 port 0 R 00B 00000000: RTL 00000008 rej 0 / model 00000009 rej 0
+  W18 KILLED    INBOX reads one slot off  ->  FAIL transaction at 3436 port 0 R 200 00000000: RTL 00000000 rej 0 / model 000003F0 rej 0
+  W19 KILLED    COMMIT reads 'armed' only before the GO (fired items read unarmed)  ->  FAIL transaction at 2243 port 0 R 288 80001C00: RTL 00001C00 rej 0 / model 40001C00 rej 0
+  W20 KILLED    the take never carries its GO_SEQ (APPLIED_SEQ stuck)  ->  FAIL transaction at 12566 port 0 R 00B 00000000: RTL 00000000 rej 0 / model 00000009 rej 0
+  W21 KILLED    MG_RATE written into MG_TARGET  ->  FAIL transaction at 34381 port 0 R 011 000D6629: RTL 0000366D rej 0 / model 000D6629 rej 0
+  W22 KILLED    the ROM may restart itself (TEST_ORIGIN from port 3 accepted)  ->  FAIL transaction at 116 port 3 W 01C 00000001: RTL 00000000 rej 0 / model 00000000 rej 1
+  W23 KILLED    a go-now of a block lands its staged N whatever COMMIT bit 0 says  ->  FAIL simulator:            274970000 wpms_switch: ERROR GO items 004 landed 04 against RH002's 004 00
+  W24 KILLED    the LE0 check dropped (0x16 never raised)  ->  FAIL transaction at 18851 port 0 W 008 00000001: RTL 00000000 rej 0 / model 00000000 rej 1
+  W25 KILLED    codes 0x12 and 0x16 swapped  ->  FAIL transaction at 6996 port 0 R 038 00000000: RTL 000C0016 rej 0 / model 000C0012 rej 0
+  W26 KILLED    the precedence broken: the sum of N (0x15/2) before an invalid N (0x12)  ->  FAIL transaction at 8456 port 0 R 038 00000000: RTL 00000215 rej 0 / model 00080012 rej 0
+  W27 KILLED    a refused GO counted in GO_SEQ  ->  FAIL transaction at 6416 port 0 R 009 00000000: RTL 00000003 rej 0 / model 00000002 rej 0
+  W28 KILLED    a refused GO disarms its items (the old behaviour; replaces W16)  ->  FAIL transaction at 6436 port 0 R 291 00000000: RTL 00000000 rej 0 / model 40000000 rej 0
+  W29 KILLED    a write to OWNER without the disarm  ->  FAIL transaction at 6526 port 0 R 291 00000000: RTL 40000000 rej 0 / model 00000000 rej 0
+  W34 KILLED    a write to OWNER disarms the ROM's own items too (SD-20 broken)  ->  FAIL inbox-port writes differ from the model's at #17: RTL (117, 159, 0) / model (117, 159, 257) (18 vs 19)
+  W30 KILLED    the block field from the highest offending q, not the lowest  ->  FAIL transaction at 11366 port 0 R 038 00000000: RTL 00180012 rej 0 / model 00140012 rej 0
+  W31 KILLED    LAST_REJECT set, not cleared, by a write (no W1C)  ->  FAIL transaction at 6551 port 0 R 038 FFFFFFFF: RTL 001FFFFF rej 0 / model 00000000 rej 0
+  W32 KILLED    a refused go-now leaves its block unarmed  ->  FAIL transaction at 11631 port 0 R 28A 80000001: RTL 00000001 rej 0 / model 40000001 rej 0
+  W33 KILLED    CONFIG without N_MIN in [31:24]  ->  FAIL transaction at 3176 port 0 R 002 00000000: RTL 0003F081 rej 0 / model 2003F081 rej 0
+cosim_switch_mutants: 33/33 mutants killed

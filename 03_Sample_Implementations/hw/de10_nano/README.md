@@ -152,6 +152,14 @@ It prints the Core's ledger row (ALMs needed, entity-only, Comb. ALUTs) and the 
 
 `resource_ledger.py` は Fitter の「Resource Utilization by Entity」表から、Core 形式の台帳行と、WPMS 各実体の ALM・M10K・DSP を書き出す。
 
+### Phase 7b-1 image (wpms_switch RH004) / Phase 7b-1 のイメージ
+
+- **Board check, about five minutes, right after programming** (`reports/phase7b_switch.md` §4):
+  `quartus_stp -t host/wpms_phase7b_check.tcl > check_7b.log`. The script makes one deliberately refused GO (SWEEP with P = 9), reads LAST_REJECT, disarms with OWNER, and clears everything. Each line ends in `ok`; the sound does not change. Rerun `make_quartus_project.py` first, or copy `hw/tools/host/wpms_phase7b_check.tcl` into `build/quartus/host/`.
+- **C4 (EW6) on this image** is refused at GO time: the host's GO that lists block 0 with LE0 = −1 reads back REFUSED, LAST_REJECT = 0x0000_0016, and the test origin plays on. The trigger `tap_ctl[4]` rising never fires. The Formation's EW6 stays as the backstop behind the switch.
+
+書込み直後に `host/wpms_phase7b_check.tcl` を実行してほしい（約 5 分）。意図的に拒否される GO を 1 回出し、各行が `ok` で終われば合格で、音は変わらない。このイメージでは C4（EW6）が GO の時点で拒否され（0x16）、試験原点はそのまま鳴り続ける。
+
 ## Revision history / 改訂履歴
 - 2026-10-01 — first version (Phase 6). / 初版。
 - 2026-10-03 — `report_setup_paths.tcl` and how to run it (§1; SD-22). / 失敗経路の集計スクリプトと実行方法（§1、SD-22）。
@@ -161,3 +169,4 @@ It prints the Core's ledger row (ALMs needed, entity-only, Comb. ALUTs) and the 
 - 2026-10-04 — `wpms_tap.stp`: the stored acquisition (a C5 trial) removed at the architect's word; the setup is unchanged. §3: if the VCD export fails, send the saved `.stp` (`stp_log_to_vcd.py`). / `wpms_tap.stp` から取得データ（C5 の試行）を削除。設定は不変。§3：VCD エクスポートが失敗したら、保存した `.stp` を送る。
 - 2026-10-04 — §4: `reset.log` for C1 and C5; a log name per run; PowerShell's UTF-16 logs (after the first captures). / §4：C1・C5 の `reset.log`、実行ごとのログ名、PowerShell の UTF-16 ログ。
 - 2026-10-04 — §3: the storage qualifier's port is the node `tap_ctl[100]`, chosen with the Node Finder; C3's `.stp` held it as a pin. / §3：ストレージ・クオリファイアのポートは Node Finder で選ぶノード `tap_ctl[100]`（C3 ではピン扱いだった）。
+- 2026-12-17 — Phase 7b-1: the board check `wpms_phase7b_check.tcl`; C4 is refused at GO time on the RH004 image. / Phase 7b-1：実機確認スクリプト。RH004 イメージでは C4 が GO 時に拒否される。

@@ -5,7 +5,7 @@
 # grid, driven by the deterministic controller of wpms_system_tb.v through the
 # same source bits the ISSP drives on the board (architect's ruling 2026-09-30).
 #
-#   python3 cosim_switch.py --case origin|music|reject|timing|bridge|random
+#   python3 cosim_switch.py --case origin|music|reject|timing|bridge|random|codes|rom7b|random7b|board7b|goall7b
 #                           [--budget 50|100] [--seed S] [--samples N]
 #                           [--out DIR] [--report FILE] [--rtl DIR]
 #
@@ -24,11 +24,21 @@
 #     takes the model predicts, and l1_model over the customer's oracle, with
 #     the knobs the model predicts at each strobe;
 #   * Ch.5 §5.4.3: GO -> first sweep playing it <= 2 sample periods;
-#     exactly-once and one-sample landing follow from the bundle comparison.
+#     exactly-once and one-sample landing follow from the bundle comparison;
+#   * Phase 7b-1 (RH002): the cases codes and rom7b carry HAND-WRITTEN
+#     expectations for their host reads and writes (LAST_REJECT, REJECT[p],
+#     GO_SEQ, armed bits, refused or not), checked besides the model.
 # Evidence class: RTL-SIM (Icarus Verilog -g2012). License: MIT (Layer 3).
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-09-30       Claude Code   Add : First version (SILICON_BRIEF Phase 5).
+# 002 2026-12-17       Claude Code   Add : Phase 7b-1 (wpms_switch RH004): case reject to the new rule (a refused
+#                                          GO stays armed; OWNER disarms); new cases codes (every REJECT code,
+#                                          the precedence pairs, the LE0 shadow, the OWNER disarm, W1C, CONFIG:
+#                                          hand-written expectations), rom7b (0x04 from port 3) and random7b
+#                                          (LE0 < 0, OWNER and LAST_REJECT traffic), board7b (the board check's
+#                                          transactions, wpms_phase7b_check.tcl), goall7b (a host GO_ALL or GO
+#                                          while the ROM's items are armed); refusal codes counted.
 # ============================================================================
 import argparse, math, os, random, subprocess, sys, time
 
@@ -53,6 +63,7 @@ RTLDIRS = []
 DEB = 16                                  # KEY debounce in the bench (clocks)
 RESEED_RT = 0x9FFF | 1 << 16
 ARM, GONOW = 1 << 30, 1 << 31
+EXPECT = []                               # hand-written expectations of a case: ("Q", a, v) / ("W", a, rej) in order
 
 
 def src(name, d):
@@ -195,18 +206,22 @@ def case_reject(b, rng, n):
     L += stage(1, v1) + [W(0x211, 7), W(0x21A, 1), W(0x281, 1), W(0x289, RESEED_RT | ARM), W(0x290, sweep_word([1])),
                          W(0x291, ARM), W(0x290, 0x11), W(0x291, ARM)]
     L += [W(0x008, 1), "G 3", Q(0x00A), Q(0x030)]
-    # 2. PR-2: a listed block's N out of [N_MIN, NMAX]; each GO refused, its items disarmed
+    # 2. PR-2: a listed block's N out of [N_MIN, NMAX]; each GO refused, its items left armed (RH002 /
+    #    wpms_switch RH004), so the writer disarms them with OWNER before staging again
     for bad_n in (31, nmax + 1, 0, 0x80000020):
         vb = list(v2); vb[0] = bad_n & 0xFFFFFFFF
-        L += stage(2, vb) + [W(0x290, sweep_word([1, 2])), W(0x291, ARM), W(0x008, 1), Q(0x288 + 2), Q(0x291)]
+        L += stage(2, vb) + [W(0x290, sweep_word([1, 2])), W(0x291, ARM), W(0x008, 1), Q(0x288 + 2), Q(0x291),
+                             Q(0x038), W(0x020, 0), Q(0x288 + 2), Q(0x291)]
     # 3. the sum of N above NMAX, each block in range
     va, vb = list(v1), list(v2)
     va[0] = vb[0] = nmax // 2 + 16
-    L += stage(1, va) + stage(2, vb) + [W(0x290, sweep_word([1, 2])), W(0x291, ARM), W(0x008, 2), Q(0x030)]
-    # 4. PR-1 (a block twice), P = 9, and a block whose N was never written
-    L += [W(0x290, sweep_word([1, 1])), W(0x291, ARM | GONOW)]
-    L += [W(0x290, sweep_word([1, 2, 3, 4, 5, 6, 7, 0], P=9)), W(0x291, GONOW)]
-    L += [W(0x290, sweep_word([3])), W(0x291, GONOW)]
+    L += stage(1, va) + stage(2, vb) + [W(0x290, sweep_word([1, 2])), W(0x291, ARM), W(0x008, 2), Q(0x030),
+                                        Q(0x038), W(0x020, 0)]
+    # 4. PR-1 (a block twice), P = 9, and a block whose N was never written (go-now; each refusal arms
+    #    the sweep item, which the OWNER write releases)
+    L += [W(0x290, sweep_word([1, 1])), W(0x291, ARM | GONOW), Q(0x038), W(0x020, 0)]
+    L += [W(0x290, sweep_word([1, 2, 3, 4, 5, 6, 7, 0], P=9)), W(0x291, GONOW), Q(0x038), W(0x020, 0)]
+    L += [W(0x290, sweep_word([3])), W(0x291, GONOW), Q(0x038), W(0x020, 0)]
     # 5. read-only, reserved and unmapped words
     L += [W(a, 0x1234) for a in (0x000, 0x009, 0x00A, 0x012, 0x018, 0x041, 0x100, 0x20D, 0x20E, 0x292, 0x298,
                                  0x2A0, 0x300, 0xFFF)]
@@ -219,6 +234,199 @@ def case_reject(b, rng, n):
     L += [W(0x205, vl[0x5]), W(0x209, vl[0x9] & 0xFFFFFFFF), W(0x28A, 0x0220 | GONOW), "G 3", Q(0x00A), Q(0x00B)]
     L += [f"G {max(1, n - 30):x}", "E"]
     return L
+
+
+def case_codes(b, rng, n):
+    """Phase 7b-1, E2-E5 (reports/phase7b_switch.md §1): every REJECT code, the precedence pairs, the
+    lowest-q block field, refused go-nows, the LE0 shadow, the OWNER disarm (and a fired item it must
+    not touch), LAST_REJECT's W1C and CONFIG. The expected value of every host read and the refusal of
+    every host write are written here by hand (EXPECT), independently of switch_model.py."""
+    nmax = b["nmax"]
+    EXPECT.clear()
+    L = ["R 8", "G 3"]
+    st = dict(g=1, rj=0)                          # GO_SEQ after the ROM's GO_ALL; REJECT[0]
+
+    def w(a, d, rej=0):
+        EXPECT.append(("W", a, rej))
+        if rej:
+            st["rj"] += 1
+        L.append(W(a, d))
+
+    def q(a, v):
+        EXPECT.append(("Q", a, v & 0xFFFFFFFF))
+        L.append(Q(a))
+
+    def blk(N, le0=0):
+        v = rand_block(rng, 64)
+        v[0x0], v[0x5] = N & 0xFFFFFFFF, le0 & 0xFFFFFFFF
+        return v
+
+    def put(bk, v, mask=RESEED_RT, arm=True):     # stage + COMMIT, every write accepted
+        for i in range(16):
+            if i not in (13, 14) and (mask >> i) & 1:
+                w(0x200 + 16 * bk + i, v[i])
+        if mask >> 16 & 1:
+            w(0x280 + bk, 3)
+        w(0x288 + bk, mask | (ARM if arm else 0))
+
+    def sweep(order, P=None, arm=True):
+        w(0x290, sweep_word(order, P))
+        if arm:
+            w(0x291, ARM)
+
+    def go_ok():
+        w(0x008, 1)
+        st["g"] += 1
+        L.append("G 3")
+        q(0x009, st["g"])
+        q(0x00A, st["g"])                          # applied
+
+    def refused(code, armed, frozen_write):
+        """After a refused GO (already written): LAST_REJECT, REJECT[0], GO_SEQ, armed items; a write to
+        one of them is refused 0x02; OWNER (same value) disarms them; LAST_REJECT cleared."""
+        q(0x038, code)
+        q(0x030, st["rj"])
+        q(0x009, st["g"])
+        for a, v in armed:
+            q(a, v | ARM)
+        w(frozen_write[0], frozen_write[1], rej=1)
+        q(0x038, 0x002)
+        w(0x020, 0)                                # OWNER: the same value
+        for a, v in armed:
+            q(a, v)                                # disarmed, staged mask kept
+        w(0x038, 0xFFFFFFFF)                       # W1C, never refused
+        q(0x038, 0)
+        q(0x030, st["rj"])
+
+    cfg = 32 << 24 | nmax << 8 | 8 << 4 | 1
+    q(0x002, cfg)                                                       # (r) CONFIG
+    q(0x038, 0)
+    # a baseline the later checks build on: blocks 1, 2 with N = 64, sweep [1, 2] in effect
+    put(1, blk(64)); put(2, blk(64)); sweep([1, 2]); go_ok()
+    # (a) P = 9
+    sweep([1, 2, 3, 4, 5, 6, 7, 0], P=9); w(0x008, 1, rej=1)
+    refused(0x315, [(0x291, 0)], (0x290, 0x21))
+    # (b) a block twice: [1, 2, 1] -> the first repeated entry, q = 2, block 1
+    sweep([1, 2, 1]); w(0x008, 1, rej=1)
+    refused(0x115 | 1 << 18, [(0x291, 0)], (0x291, ARM))
+    # (c) block 3's N never written
+    sweep([1, 3]); w(0x008, 1, rej=1)
+    refused(0x012 | 3 << 18, [(0x291, 0)], (0x290, 0))
+    # (d) block 2's N out of range: 31, NMAX + 1, 0x8000_0020
+    for bad in (31, nmax + 1, 0x80000020):
+        put(2, blk(bad)); sweep([1, 2]); w(0x008, 1, rej=1)
+        refused(0x012 | 2 << 18, [(0x28A, RESEED_RT), (0x291, 0)], (0x225, 0))
+    # (e) the sum of N above NMAX, each block in range
+    put(1, blk(nmax // 2 + 16)); put(2, blk(nmax // 2 + 16)); sweep([1, 2]); w(0x008, 1, rej=1)
+    refused(0x215, [(0x289, RESEED_RT), (0x28A, RESEED_RT), (0x291, 0)], (0x281, 1))
+    # (g) P = 9 with a repeat -> 0x15/3
+    sweep([1, 1, 2, 3, 4, 5, 6, 7], P=9); w(0x008, 1, rej=1)
+    refused(0x315, [(0x291, 0)], (0x290, 0))
+    # (h) a repeat and an unknown N: [3, 3] -> 0x15/1, block 3
+    sweep([3, 3]); w(0x008, 1, rej=1)
+    refused(0x115 | 3 << 18, [(0x291, 0)], (0x290, 0))
+    # (l) the lowest q: [2, 5, 6], blocks 5 and 6 unknown -> block 5
+    sweep([2, 5, 6]); w(0x008, 1, rej=1)
+    refused(0x012 | 5 << 18, [(0x291, 0)], (0x290, 0))
+    # (m) a refused go-now of a block: N = 31 staged in block 2 (the sweep in effect lists 2)
+    w(0x220, 31)
+    w(0x28A, 0x1 | GONOW, rej=1)
+    refused(0x012 | 2 << 18, [(0x28A, 0x1)], (0x220, 64))
+    w(0x220, 64)                                                        # staged N valid again
+    q(0x220, 64)                                                        # staged values kept
+    # (n) a refused go-now of the sweep word: P = 9 staged
+    w(0x290, sweep_word([1, 2, 3, 4, 5, 6, 7, 0], P=9))
+    w(0x291, GONOW, rej=1)
+    refused(0x315, [(0x291, 0)], (0x290, 0))
+    w(0x290, sweep_word([1, 2]))
+    # (o) a write to a frozen slot: block 1 armed, not fired
+    w(0x289, RESEED_RT | ARM)
+    w(0x211, 7, rej=1)
+    q(0x038, 0x002)
+    q(0x289, RESEED_RT | ARM)
+    w(0x020, 0)
+    q(0x289, RESEED_RT)
+    # (p) 0x04: read-only, unmapped, reserved slot; nothing changes
+    for a in (0x009, 0x100, 0x20D):
+        w(a, 0x1234, rej=1)
+        q(0x038, 0x004)
+    q(0x009, st["g"])
+    w(0x038, 0xFFFFFFFF)
+    # E4: OWNER between a GO and its apply step does not touch the fired item
+    put(3, blk(64)); w(0x008, 1); st["g"] += 1
+    w(0x020, 0)
+    L.append("G 3")
+    q(0x00A, st["g"]); q(0x28B, RESEED_RT)
+    # (f) LE0 < 0 in block 4, fired while unlisted: accepted; then the sweep [4]: refused 0x16, block 4
+    put(4, blk(64, le0=-1)); go_ok()
+    sweep([4]); w(0x008, 1, rej=1)
+    q(0x038, 0x016 | 4 << 18)
+    # (q) W1C: clear the code byte only
+    w(0x038, 0xFF)
+    q(0x038, 4 << 18)
+    q(0x030, st["rj"])                                                  # the write to 0x038 was not refused
+    refused(4 << 18, [(0x291, 0)], (0x290, 0))
+    # (s) LE0 rewritten >= 0, fired with the listing: accepted, block 4 plays
+    w(0x245, 0)
+    w(0x28C, 1 << 5 | ARM)
+    w(0x291, ARM)
+    go_ok()
+    q(0x292, sweep_word([4]))
+    # (i) an invalid N and the sum above NMAX: [1, 2, 7] -> 0x12, block 7 (never written; block 3 was
+    #     written and fired by the E4 step above)
+    put(1, blk(nmax // 2 + 16)); put(2, blk(nmax // 2 + 16)); sweep([1, 2, 7]); w(0x008, 1, rej=1)
+    refused(0x012 | 7 << 18, [(0x289, RESEED_RT), (0x28A, RESEED_RT), (0x291, 0)], (0x210, 0))
+    # (j) the sum above NMAX and LE0 < 0: [1, 2, 4] -> 0x15/2
+    put(1, blk(nmax // 2 + 16)); put(2, blk(nmax // 2 + 16)); put(4, blk(64, le0=-1)); sweep([1, 2, 4])
+    w(0x008, 1, rej=1)
+    refused(0x215, [(0x289, RESEED_RT), (0x28A, RESEED_RT), (0x28C, RESEED_RT), (0x291, 0)], (0x240, 0))
+    # (k) an invalid N and LE0 < 0: [4, 7] -> 0x12, block 7 (q = 1)
+    put(4, blk(64, le0=-1)); sweep([4, 7]); w(0x008, 1, rej=1)
+    refused(0x012 | 7 << 18, [(0x28C, RESEED_RT), (0x291, 0)], (0x240, 0))
+    # legal again: blocks 1 and 2 at N = 64, sweep [1, 2]; the sound is compared to the end
+    put(1, blk(64)); put(2, blk(64)); sweep([1, 2]); go_ok()
+    q(0x030, st["rj"])
+    L += [f"G {max(1, n - 40):x}", "E"]
+    return L
+
+
+def case_board7b(b, rng, n):
+    """Phase 7b-1 §4: the transactions of hw/tools/host/wpms_phase7b_check.tcl (the architect's board
+    check) right after reset, the test origin playing; hand-written expectations; the sound unchanged."""
+    nmax = b["nmax"]
+    sw0 = 1                                       # the ROM's sweep word {P = 1, order 0}
+    EXPECT.clear()
+    EXPECT.extend([("Q", 0x002, 32 << 24 | nmax << 8 | 0x81), ("Q", 0x009, 1), ("Q", 0x030, 0), ("Q", 0x292, sw0),
+                   ("W", 0x290, 0), ("W", 0x291, 0), ("W", 0x008, 1),
+                   ("Q", 0x038, 0x315), ("Q", 0x030, 1), ("Q", 0x009, 1), ("Q", 0x291, ARM),
+                   ("Q", 0x020, 0), ("W", 0x020, 0), ("Q", 0x291, 0),
+                   ("W", 0x290, 0), ("W", 0x038, 0), ("W", 0x030, 0),
+                   ("Q", 0x038, 0), ("Q", 0x030, 0), ("Q", 0x292, sw0)])
+    return ["R 8", "G 3", Q(0x002), Q(0x009), Q(0x030), Q(0x292), W(0x290, 9), W(0x291, ARM), W(0x008, 1),
+            Q(0x038), Q(0x030), Q(0x009), Q(0x291), Q(0x020), W(0x020, 0), Q(0x291),
+            W(0x290, sw0), W(0x038, 0xFFFFFFFF), W(0x030, 0xFFFFFFFF), Q(0x038), Q(0x030), Q(0x292),
+            f"G {max(1, n - 5):x}", "E"]
+
+
+def case_goall7b(b, rng, n):
+    """Phase 7b-1: a host GO_ALL (and a host GO) while the ROM's own items are armed. Since an OWNER
+    write spares port 3's items (SD-20) and disarms the host's, the ROM's GO_ALL never meets the host's
+    armed items any more; here the host's GO_ALL is swept across the ROM's play after each reset, so
+    that some land between the ROM's arms and its GO_ALL (GO_ALL fires every armed item, Ch.5 §5.5.2;
+    GO fires only port 0's). Checked against the model."""
+    L = []
+    for k in range(0, 160, 6):
+        L += ["R 8", "P 0", f"N {k:x}" if k else "N 1", W(0x008, 2 if k % 12 else 1), "G 2", Q(0x009), Q(0x00A)]
+    L += [f"G {max(1, n - 60):x}", "E"]
+    return L
+
+
+def case_rom7b(b, rng, n):
+    """Phase 7b-1, E1/E5 with the test ROM image (--rom-extra): the ROM's TEST_ORIGIN write is refused
+    from port 3 with 0x04; hand-written expectations."""
+    EXPECT.clear()
+    EXPECT.extend([("Q", 0x038, 0x004 | 3 << 12), ("Q", 0x033, 1), ("Q", 0x030, 0), ("Q", 0x009, 1)])
+    return ["R 8", "G 3", Q(0x038), Q(0x033), Q(0x030), Q(0x009), f"G {max(1, n - 5):x}", "E"]
 
 
 def case_timing(b, rng, n):
@@ -320,6 +528,69 @@ def case_random(b, rng, n):
     return L
 
 
+def case_random7b(b, rng, n):
+    """Phase 7b-1, E6: case random's writer, plus LE0 < 0 in a quarter of the LE0 writes, OWNER writes
+    (each disarms the armed, unfired items), reads of LAST_REJECT and its W1C. Every refusal code occurs."""
+    nmax = b["nmax"]
+    L = ["R 8", "G 2", "P 2"]
+    strobes = 2
+    while strobes < n - 4:
+        r = rng.random()
+        if r < 0.28:
+            bk, i = rng.randrange(8), rng.choice([0, 0, 5, 5] + list(range(16)))
+            if i == 0:
+                d = rng.choice([rng.randrange(32, nmax // 2 + 1), rng.randrange(32, 129), rng.randrange(0, 64),
+                                rng.randrange(nmax - 16, nmax + 16), rng.randrange(1 << 32)])
+            elif i == 5:
+                d = rng.choice([0, 13933, rng.randrange(0, 1 << 24), -rng.randrange(1, 1 << 24)])
+            else:
+                d = rng.randrange(1 << 32)
+            L.append(W(0x200 + 16 * bk + i, d))
+        elif r < 0.31:
+            L.append(W(0x280 + rng.randrange(8), rng.randrange(4)))
+        elif r < 0.43:
+            m = rng.choice([RESEED_RT, 0x9E3B | 1 << 16, 0x0220, 0x1C00, 0x01C0, 0x0021, rng.randrange(1 << 17)])
+            L.append(W(0x288 + rng.randrange(8), m | rng.choice([0, ARM, ARM, ARM, GONOW])))
+        elif r < 0.50:
+            P = rng.choice([0, 1, 2, 3, 4, 8, 9, rng.randrange(16)])
+            order = [rng.randrange(8) for _ in range(8)]
+            if rng.random() < 0.6:
+                order = rng.sample(range(8), 8)
+            L.append(W(0x290, sweep_word(order, P=P)))
+        elif r < 0.56:
+            L.append(W(0x291, rng.choice([ARM, ARM, GONOW, 0])))
+        elif r < 0.66:
+            L.append(W(0x008, rng.choice([1, 2, 2, 3, 0])))
+        elif r < 0.70:
+            L.append(W(0x020, rng.choice([0, 0, rng.randrange(1 << 18)])))           # OWNER: disarms
+        elif r < 0.72:
+            L.append(W(0x038, rng.choice([0xFFFFFFFF, 0xFF, rng.randrange(1 << 32)])))  # LAST_REJECT W1C
+        elif r < 0.86:
+            L.append(Q(rng.choice([0x002, 0x009, 0x00A, 0x00B, 0x020, 0x030, 0x033, 0x038, 0x038, 0x038,
+                                   0x200 + rng.randrange(128), 0x288 + rng.randrange(8), 0x290, 0x291, 0x292,
+                                   rng.randrange(1 << 12)])))
+        elif r < 0.91:
+            a = rng.choice([0x010, 0x011, 0x013, 0x015, 0x016, 0x019, 0x030, 0x040, 0x299, rng.randrange(1 << 12)])
+            d = {0x010: -rng.randrange(0, 8 << 26), 0x011: rng.choice([13933, 1 << 22, rng.randrange(1 << 20)]),
+                 0x013: rng.randrange(32), 0x015: rng.randrange(2)}.get(a, rng.randrange(1 << 32))
+            if a == 0x01C:
+                d = 0
+            L.append(W(a, d))
+        elif r < 0.94:
+            L.append(f"S {rng.choice([0, 0, 1, 2, 3]):x}")
+        elif r < 0.95:
+            L.append(f"K {rng.choice([0, 0, 1]):x}")
+        else:
+            g = rng.randrange(1, 4)
+            L.append(f"G {g:x}")
+            strobes += g
+        if rng.random() < 0.12:
+            L.append(f"N {rng.randrange(1, 800):x}")
+            strobes += 0.4
+    L += ["G 4", "E"]
+    return L
+
+
 def case_evidence(b, rng, n):
     """A short run for the VCD of the evidence: reset, the ROM's test origin, one block
     staged and fired by the host through the ISSP bit protocol, its hand-over and take."""
@@ -330,7 +601,10 @@ def case_evidence(b, rng, n):
 
 
 CASES = dict(origin=case_origin, music=case_music, reject=case_reject, timing=case_timing, bridge=case_bridge,
-             random=case_random, evidence=case_evidence)
+             random=case_random, evidence=case_evidence, codes=case_codes, rom7b=case_rom7b, random7b=case_random7b,
+             board7b=case_board7b, goall7b=case_goall7b)
+CODE_NAMES = {0x002: "0x02", 0x004: "0x04", 0x012: "0x12", 0x115: "0x15/1", 0x215: "0x15/2", 0x315: "0x15/3",
+              0x016: "0x16"}
 
 
 # ---------------------------------------------------------------------------
@@ -409,6 +683,12 @@ def check(ev, budget, case, extra=False):
     rep.append(f"  switch: {len(X)} transactions ({sum(1 for e in X if e[2] == 0)} port 0, "
                f"{sum(1 for e in X if e[2] == 3)} port 3; {sum(e[7] for e in X)} refused), {len(Uv)} apply steps, "
                f"{len(S)} strobes: answers equal to switch_model's: {len(X) - xbad}/{len(X)}")
+    if sw.rejects:
+        cnt = {}
+        for c_ in sw.rejects:
+            cnt[CODE_NAMES.get(c_, hex(c_))] = cnt.get(CODE_NAMES.get(c_, hex(c_)), 0) + 1
+        rep.append("  refusals by code (switch_model; the RTL's LAST_REJECT is compared on every read): " +
+                   ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())))
 
     # ---- the writes presented to the Formation's inbox port ------------------------------------------
     got = [(e[1], e[2], e[3]) for e in I]
@@ -470,6 +750,21 @@ def check(ev, budget, case, extra=False):
             i += 1
     if i != len(p0):
         probs.append(f"port 0 saw {len(p0) - i} transactions no command asked for")
+    # ---- Phase 7b-1: the hand-written expectations of the case ----------------------------------------
+    if case in ("codes", "rom7b", "board7b"):
+        host = [e for e in ev if e[0] in ("W", "Q")]
+        ebad = 0
+        if len(host) != len(EXPECT):
+            probs.append(f"{len(host)} host operations, {len(EXPECT)} expectations")
+        for k, (e, x) in enumerate(zip(host, EXPECT)):
+            got = e[5] if e[0] == "W" else e[3]
+            if (e[0], e[2]) != (x[0], x[1]) or got != x[2]:
+                ebad += 1
+                if ebad <= 8:
+                    probs.append(f"expectation #{k} {x[0]} {x[1]:03X}: expected {x[2]:#x}, got "
+                                 f"{e[0]} {e[2]:03X} {got:#x}")
+        rep.append(f"  hand-written expectations (LAST_REJECT, REJECT, GO_SEQ, armed bits, refusals): "
+                   f"{len(EXPECT) - ebad}/{len(EXPECT)} met")
     rep.append(f"  host path: {len([e for e in cmdev if e[0] == 'W'])} writes, {len([e for e in cmdev if e[0] == 'Q'])} "
                f"reads, {len([e for e in cmdev if e[0] == 'K'])} KEY[0] presses -> {len(p0)} port-0 transactions, "
                f"{'all' if not hbad else 'NOT all'} as commanded; probe answers equal: {hbad == 0}")
@@ -634,7 +929,8 @@ def main():
     if a.rtl:
         RTLDIRS.insert(0, a.rtl)
     b = BUDGETS[a.budget]
-    n = a.samples or dict(origin=120, music=0, reject=60, timing=0, bridge=50, random=300, evidence=0)[a.case]
+    n = a.samples or dict(origin=120, music=0, reject=60, timing=0, bridge=50, random=300, evidence=0, codes=60,
+                          rom7b=30, random7b=1800, board7b=30, goall7b=70)[a.case]
     out = os.path.join(a.out, f"{a.case}_{a.budget}_{a.seed}")
     os.makedirs(out, exist_ok=True)
     t0 = time.time()

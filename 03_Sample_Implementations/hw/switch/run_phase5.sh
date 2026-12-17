@@ -14,6 +14,9 @@
 #   4. The system cosimulation (cosim_switch.py), 50 and 100 MHz budgets:
 #      origin, music (the host script's own steps), reject, timing, bridge;
 #      random traffic (seeds 1-3 at 50 MHz, 4 at 100); the test ROM image.
+#      Phase 7b-1 (RH002): codes and board7b (both budgets), rom7b (the test
+#      ROM image), random7b (seed 7, >= 20,000 transactions), goall7b (both) —
+#      the REJECT codes, the OWNER disarm and SD-20.
 #   4b. The host scripts (hw/tools/host/check_host_tcl.py, if tclsh is
 #      installed): wpms_issp_host.tcl and wpms_music_demo.tcl under tclsh
 #      against stand-ins of the Quartus ISSP commands (not Quartus, not RTL).
@@ -26,6 +29,7 @@
 # ----------------------------------------------------------------------------
 #  REVISION HISTORY(RH)
 #  001 2026-09-30       Claude Code   Add : First version (Phase 5).
+#  002 2026-12-17       Claude Code   Add : the Phase 7b-1 cases (wpms_switch RH004, reports/phase7b_switch.md).
 # ============================================================================
 set -uo pipefail
 export PYTHONDONTWRITEBYTECODE=1
@@ -74,7 +78,8 @@ say "  iverilog -Wall: $(wc -l < "$LOGS/compile5.log") lines, $own from hw/switc
 # ---- 4. system cosimulation ------------------------------------------------------------------------------
 : > "$LOGS/cosim_switch.txt"
 runs=("origin 50 1" "music 50 1" "reject 50 1" "timing 50 1" "bridge 50 1" "random 50 1" "random 50 2" "random 50 3"
-      "origin 100 1" "music 100 1" "reject 100 1" "timing 100 1" "bridge 100 1" "random 100 4")
+      "origin 100 1" "music 100 1" "reject 100 1" "timing 100 1" "bridge 100 1" "random 100 4"
+      "codes 50 1" "codes 100 1" "board7b 50 1" "board7b 100 1" "random7b 50 7" "goall7b 50 1" "goall7b 100 1")
 pids=()
 for spec in "${runs[@]}"; do
     set -- $spec
@@ -86,8 +91,10 @@ done
 wait
 python3 "$TOOLS/cosim_switch.py" --case origin --budget 50 --rom-extra --out "$BUILD/cosim_rom" \
     --report "$LOGS/cosim_switch_origin_rom.txt" > /dev/null 2>&1
+python3 "$TOOLS/cosim_switch.py" --case rom7b --budget 50 --rom-extra --out "$BUILD/cosim_rom" \
+    --report "$LOGS/cosim_switch_rom7b_rom.txt" > /dev/null 2>&1
 fails=0
-for spec in "${runs[@]}" "origin_rom"; do
+for spec in "${runs[@]}" "origin_rom" "rom7b_rom"; do
     set -- $spec
     f=$LOGS/cosim_switch_$1${2:+_$2}${3:+_$3}.txt
     cat "$f" >> "$LOGS/cosim_switch.txt" 2>/dev/null

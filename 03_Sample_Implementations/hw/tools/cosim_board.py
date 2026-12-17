@@ -18,6 +18,8 @@
 #   first_go  the origin, then one GO: a C-major triad on blocks 1-3       [1, 7, 8]
 #   full8     one GO: eight blocks, the full mask, sum of N = NMAX         [1, 2, 3, 4, 5, 7]
 #   ew6       LE0 = -1 written by the host                                 [6]
+#             (since wpms_switch RH004, Phase 7b-1: the GO is refused at GO
+#             time with 0x16 and the origin plays on; EW6 is not reached)
 #   ew2 ew3 ew4 ew5   the injection images of gen_inject_scores.py, reset  [6]
 #   pcm       first_go held for 1,100 sweeps, no VCD: the PCM from the
 #             bench's B lines, its spectrum beside the model's             [8]
@@ -32,6 +34,9 @@
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-10-01       Claude Code   Add : First version (SILICON_BRIEF Phase 6).
+# 002 2026-12-17       Claude Code   Chg : case ew6 follows wpms_switch RH004 (Phase 7b-1, phase7b_switch.md §0 D2):
+#                                          expected the GO refused (LAST_REJECT 0x16, block 0, read by the
+#                                          bench), no error, the origin playing on; C4's trigger never fires.
 # ============================================================================
 import argparse, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -64,7 +69,7 @@ CASES = {
     "origin":   dict(score="r1d", error=None, items=[2, 3, 4, 5]),
     "first_go": dict(score="r1d", error=None, items=[1, 7, 8]),
     "full8":    dict(score="r1d", error=None, items=[1, 2, 3, 4, 5, 7]),
-    "ew6":      dict(score="r1d", error="EW6", items=[6]),
+    "ew6":      dict(score="r1d", error=None, refused=0x016, items=[6]),  # RH002: refused at GO time
     "ew2":      dict(score="ew2", error="EW2", items=[6]),
     "ew3":      dict(score="ew3", error="EW3", items=[6]),
     "ew4":      dict(score="ew4", error="EW4", items=[6]),
@@ -117,7 +122,7 @@ def stimulus(case, nmax):
     if case == "pcm":
         return ["G 3"] + P6.to_stim(P6.first_go(nmax)) + [f"G {PCM_SWEEPS:x}"]
     st = ["V 1", "G 3"] + P6.to_stim(P6.CASES[case](nmax))
-    return st + (["G 30"] if case == "ew6" else [])
+    return st + (["G 30", "Q 38"] if case == "ew6" else [])      # RH002: LAST_REJECT, read by the bench only
 
 
 # The SignalTap captures of the bring-up recipe (hw/de10_nano/README.md), cut from the bench's VCD:
@@ -222,6 +227,7 @@ def run_one(case, budget, out, exe):
         ev = EV.evaluate(res, [], {}, budget, steps, bench=rp, max_pcm_sweeps=PCM_SWEEPS + 100)
         ev["qualified"] = None
     ev["bench"] = summary(rp)
+    ev["_steps"] = steps
     ev["sim_seconds"] = round(sim_s, 1)
     ev["simulator_warnings"] = warn[:5]
     return ev
@@ -286,6 +292,15 @@ def check(case, budget, ev):
             add(0, f"sweep length, longest of the run: {ev.get('sweep_length_max')} (<= {b['tmin']})",
                 (ev.get("sweep_length_max") or 0) <= b["tmin"])
     errs = ev.get("errors") or []
+    if c.get("refused"):                                          # RH002: the GO refused at GO time
+        steps = ev.get("_steps") or []
+        gw = [st for st in steps if st[0] == "w" and st[1] == 0x008]
+        lr = [st[2] for st in steps if st[0] == "q" and st[1] == 0x038]
+        gs = [st[2] for st in steps if st[0] == "q" and st[1] == 0x009]
+        add(6, f"the host's GO refused at GO time: refused {[st[3] for st in gw]}; LAST_REJECT "
+               f"{[hex(v) for v in lr]} (expected {c['refused']:#x}, block 0, port 0); GO_SEQ read {gs} "
+               f"(the ROM's GO alone)", gw and all(st[3] == 1 for st in gw) and lr == [c["refused"]]
+            and gs and gs[-1] == 1)
     if c["error"] is None:
         add(6 if 6 in c["items"] else 0, f"errors: {[e['code'] for e in errs] or 'none'} (expected none)", not errs)
     else:
@@ -322,7 +337,10 @@ def check(case, budget, ev):
                f"bundles {((lc or {}).get('bundles') or {}).get('equal')}/{((lc or {}).get('bundles') or {}).get('compared')}, "
                f"banks {((lc or {}).get('pcm') or {}).get('equal')}/{((lc or {}).get('pcm') or {}).get('compared')}", okl)
     dr = ev.get("signaltap_dry_run")
-    if dr is not None:
+    if dr is not None and c.get("refused"):
+        add(0, f"SignalTap dry run: C4's trigger ({dr['trigger']}) never fires, the GO being refused before EW6: "
+               f"{not dr['found']}", not dr["found"])
+    elif dr is not None:
         if not dr["found"]:
             add(0, f"SignalTap dry run: the trigger ({dr['trigger']}) never fired", False)
         else:
@@ -378,6 +396,7 @@ def main():
     fails = 0
     for (cs, bu), ev in results.items():
         R = check(cs, bu, ev)
+        ev.pop("_steps", None)                                    # RH002: used by check() only, not recorded
         bad = [r for r in R if not r[2]]
         fails += len(bad)
         lines.append(f"[{cs} @ {bu} MHz budget, NMAX {BUDGETS[bu]['nmax']}, T_min {BUDGETS[bu]['tmin']}] "
