@@ -5,7 +5,7 @@
 # grid, driven by the deterministic controller of wpms_system_tb.v through the
 # same source bits the ISSP drives on the board (architect's ruling 2026-09-30).
 #
-#   python3 cosim_switch.py --case origin|music|reject|timing|bridge|random|codes|rom7b|random7b|board7b
+#   python3 cosim_switch.py --case origin|music|reject|timing|bridge|random|codes|rom7b|random7b|board7b|goall7b
 #                           [--budget 50|100] [--seed S] [--samples N]
 #                           [--out DIR] [--report FILE] [--rtl DIR]
 #
@@ -37,7 +37,8 @@
 #                                          the precedence pairs, the LE0 shadow, the OWNER disarm, W1C, CONFIG:
 #                                          hand-written expectations), rom7b (0x04 from port 3) and random7b
 #                                          (LE0 < 0, OWNER and LAST_REJECT traffic), board7b (the board check's
-#                                          transactions, wpms_phase7b_check.tcl); refusal codes counted.
+#                                          transactions, wpms_phase7b_check.tcl), goall7b (a host GO_ALL or GO
+#                                          while the ROM's items are armed); refusal codes counted.
 # ============================================================================
 import argparse, math, os, random, subprocess, sys, time
 
@@ -407,6 +408,19 @@ def case_board7b(b, rng, n):
             f"G {max(1, n - 5):x}", "E"]
 
 
+def case_goall7b(b, rng, n):
+    """Phase 7b-1: a host GO_ALL (and a host GO) while the ROM's own items are armed. Since an OWNER
+    write spares port 3's items (SD-20) and disarms the host's, the ROM's GO_ALL never meets the host's
+    armed items any more; here the host's GO_ALL is swept across the ROM's play after each reset, so
+    that some land between the ROM's arms and its GO_ALL (GO_ALL fires every armed item, Ch.5 §5.5.2;
+    GO fires only port 0's). Checked against the model."""
+    L = []
+    for k in range(0, 160, 6):
+        L += ["R 8", "P 0", f"N {k:x}" if k else "N 1", W(0x008, 2 if k % 12 else 1), "G 2", Q(0x009), Q(0x00A)]
+    L += [f"G {max(1, n - 60):x}", "E"]
+    return L
+
+
 def case_rom7b(b, rng, n):
     """Phase 7b-1, E1/E5 with the test ROM image (--rom-extra): the ROM's TEST_ORIGIN write is refused
     from port 3 with 0x04; hand-written expectations."""
@@ -588,7 +602,7 @@ def case_evidence(b, rng, n):
 
 CASES = dict(origin=case_origin, music=case_music, reject=case_reject, timing=case_timing, bridge=case_bridge,
              random=case_random, evidence=case_evidence, codes=case_codes, rom7b=case_rom7b, random7b=case_random7b,
-             board7b=case_board7b)
+             board7b=case_board7b, goall7b=case_goall7b)
 CODE_NAMES = {0x002: "0x02", 0x004: "0x04", 0x012: "0x12", 0x115: "0x15/1", 0x215: "0x15/2", 0x315: "0x15/3",
               0x016: "0x16"}
 
@@ -916,7 +930,7 @@ def main():
         RTLDIRS.insert(0, a.rtl)
     b = BUDGETS[a.budget]
     n = a.samples or dict(origin=120, music=0, reject=60, timing=0, bridge=50, random=300, evidence=0, codes=60,
-                          rom7b=30, random7b=1800, board7b=30)[a.case]
+                          rom7b=30, random7b=1800, board7b=30, goall7b=70)[a.case]
     out = os.path.join(a.out, f"{a.case}_{a.budget}_{a.seed}")
     os.makedirs(out, exist_ok=True)
     t0 = time.time()

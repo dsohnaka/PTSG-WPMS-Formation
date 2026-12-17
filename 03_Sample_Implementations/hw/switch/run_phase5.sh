@@ -15,7 +15,8 @@
 #      origin, music (the host script's own steps), reject, timing, bridge;
 #      random traffic (seeds 1-3 at 50 MHz, 4 at 100); the test ROM image.
 #      Phase 7b-1 (RH002): codes and board7b (both budgets), rom7b (the test
-#      ROM image), random7b (seed 7, >= 20,000 transactions) — the REJECT codes.
+#      ROM image), random7b (seed 7, >= 20,000 transactions), goall7b (both) —
+#      the REJECT codes, the OWNER disarm and SD-20.
 #   4b. The host scripts (hw/tools/host/check_host_tcl.py, if tclsh is
 #      installed): wpms_issp_host.tcl and wpms_music_demo.tcl under tclsh
 #      against stand-ins of the Quartus ISSP commands (not Quartus, not RTL).
@@ -78,7 +79,7 @@ say "  iverilog -Wall: $(wc -l < "$LOGS/compile5.log") lines, $own from hw/switc
 : > "$LOGS/cosim_switch.txt"
 runs=("origin 50 1" "music 50 1" "reject 50 1" "timing 50 1" "bridge 50 1" "random 50 1" "random 50 2" "random 50 3"
       "origin 100 1" "music 100 1" "reject 100 1" "timing 100 1" "bridge 100 1" "random 100 4"
-      "codes 50 1" "codes 100 1" "board7b 50 1" "board7b 100 1" "random7b 50 7")
+      "codes 50 1" "codes 100 1" "board7b 50 1" "board7b 100 1" "random7b 50 7" "goall7b 50 1" "goall7b 100 1")
 pids=()
 for spec in "${runs[@]}"; do
     set -- $spec

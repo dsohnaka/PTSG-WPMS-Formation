@@ -17,7 +17,8 @@
 # 004 2026-12-17       Claude Code   Chg : W3 follows wpms_switch RH004 (the same defect); W16 ("a refused GO
 #                                          leaves its items armed") is now the rule and gives way to W28, its
 #                                          inverse. Add : W24-W34, the Phase 7b-1 defects (phase7b_switch.md E7;
-#                                          W34: SD-20, the ROM's own items spared by an OWNER write).
+#                                          W34: SD-20, the ROM's own items spared by an OWNER write). W2 runs
+#                                          on goall7b: with SD-20's exception random no longer reaches it.
 # ============================================================================
 import argparse, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -32,7 +33,7 @@ MUTANTS = [
      "ibx_wdata <= {23'd0, fired | go_items};", "ibx_wdata <= {23'd0, go_items};", "random"),
     ("W2", "switch", "wpms_switch.v", "GO_ALL fires only the issuing port's items",
      "wire [8:0]   go_set   = x_d[1] ? arm : (arm & (x_p3 ? arm_p3 : ~arm_p3));",
-     "wire [8:0]   go_set   = (arm & (x_p3 ? arm_p3 : ~arm_p3));", "random"),
+     "wire [8:0]   go_set   = (arm & (x_p3 ? arm_p3 : ~arm_p3));", "goall7b"),
     ("W3", "switch", "wpms_switch.v", "inbox slots writable while their block is armed (no freeze)",
      "else if (frozen[xb]) begin rej_now = 1'b1; rcode = 12'h002; end",
      "else if (1'b0) begin rej_now = 1'b1; rcode = 12'h002; end", "reject"),
