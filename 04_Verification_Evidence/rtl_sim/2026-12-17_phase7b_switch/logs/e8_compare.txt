@@ -1,0 +1,35 @@
+E8: cosim_board.py both budgets, each case's JSON 'observed' (sim_seconds aside) and expected capture against the baseline of 2026-12-17 (main 411ec90)
+  ew2_100.json       observed identical
+  ew2_50.json        observed identical
+  ew3_100.json       observed identical
+  ew3_50.json        observed identical
+  ew4_100.json       observed identical
+  ew4_50.json        observed identical
+  ew5_100.json       observed identical
+  ew5_50.json        observed identical
+  ew6_100.json       observed CHANGED (by design: phase7b_switch.md §0 D2)
+  ew6_50.json        observed CHANGED (by design: phase7b_switch.md §0 D2)
+  first_go_100.json  observed identical
+  first_go_50.json   observed identical
+  full8_100.json     observed identical
+  full8_50.json      observed identical
+  origin_100.json    observed identical
+  origin_50.json     observed identical
+  pcm_100.json       observed identical
+  pcm_50.json        observed identical
+  expected_ew2_100.vcd.gz      identical
+  expected_ew2_50.vcd.gz       identical
+  expected_ew3_100.vcd.gz      identical
+  expected_ew3_50.vcd.gz       identical
+  expected_ew4_100.vcd.gz      identical
+  expected_ew4_50.vcd.gz       identical
+  expected_ew5_100.vcd.gz      identical
+  expected_ew5_50.vcd.gz       identical
+  expected_ew6_100.vcd.gz      not produced (C4's trigger never fires: by design, D2)
+  expected_ew6_50.vcd.gz       not produced (C4's trigger never fires: by design, D2)
+  expected_first_go_100.vcd.gz identical
+  expected_first_go_50.vcd.gz  identical
+  expected_full8_100.vcd.gz    identical
+  expected_full8_50.vcd.gz     identical
+  expected_origin_100.vcd.gz   identical
+  expected_origin_50.vcd.gz    identical
