@@ -21,11 +21,14 @@
 #                    word go through the normal sender).
 # One bridge serves one client: the GUI and the Lab cannot be connected at once.
 #
+#   * after each GO seen applied, one read of APPLIED_SAMPLE (RH002): the log
+#                    then names the sweep every GO plays from (lab_render.py).
 #   python3 wpms_lab_ctl.py [--port 50707] ping | load PRESET.json [--log F.json]
 # License: MIT (Layer 3 tooling; not part of the WPMS design).
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-10-19       Claude Code   Add : First version (LAB_BRIEF_WPMS_Sound_Design_2026-10-19 §2-§4).
+# 002 2026-12-18       Claude Code   Add : APPLIED_SAMPLE read after each applied GO (LAB_BOARD_PLAN_2026-12-16 B0).
 # ============================================================================
 import argparse, json, os, sys, time
 
@@ -63,6 +66,16 @@ class LabController(C.Controller):
         g = self._read(A_G_EFF, "G_EFF (connect)") & 15
         self.g_dip = None if self.sent_g_ctrl & 0x10 else g
         return self
+
+    # ---- every GO's sweep (RH002) ---------------------------------------------------------------------
+    def _check_applied(self, applied):
+        """The GUI's check, then, when a GO of this controller was just seen applied, one read of
+        APPLIED_SAMPLE: the sweep that GO plays from. Nothing else can be pending then (one GO at a time),
+        so the log ties every GO to its sweep exactly (LAB_BOARD_PLAN_2026-12-16 §1.2: lab_render.py)."""
+        p = self.pending
+        super()._check_applied(applied)
+        if p is not None and self.pending is None and self.bridge is not None:
+            self._read(C.A_APPLIED_SAMPLE, f"APPLIED_SAMPLE of GO {p[0] & 0xFFFFFFFF}")
 
     # ---- the seam: a block's slots ----------------------------------------------------------------------
     def slots_of(self, b):
