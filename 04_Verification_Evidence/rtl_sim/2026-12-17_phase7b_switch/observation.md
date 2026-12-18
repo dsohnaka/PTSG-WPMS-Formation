@@ -18,7 +18,7 @@
 
 ## Result / 結果
 
-Every check of §1 E1–E10 is as expected. E11, the Quartus fit, is the architect's. The table with the numbers is in the report, §2.
+Every check of §1 E1–E10 is as expected. E11, the Quartus fit, is the architect's; it came as expected on 2026-12-18 (`quartus/2026-12-18_DE10_Nano_wpms_7b/`). The table with the numbers is in the report, §2.
 
 - **E1.** Today's traffic is identical to the baseline event for event, the CONFIG word aside.
 - **E2–E5.** 564/564 hand-written expectations met at each budget; `board7b` 20/20; `rom7b` 4/4.
@@ -27,4 +27,4 @@ Every check of §1 E1–E10 is as expected. E11, the Quartus fit, is the archite
 - **E8.** The bench is identical except ew6, which is now refused at GO time, as designed.
 - **E9, E10.** The GUI and the Lab replays are as before.
 
-**和文.** 期待値（§1）の E1〜E10 はすべて期待どおり。E11（Quartus のフィット）はアーキテクトによる。数値は報告書 §2 に記した。
+**和文.** 期待値（§1）の E1〜E10 はすべて期待どおり。E11（Quartus のフィット）はアーキテクトによるもので、2026-12-18 に期待どおりの結果が届いた。数値は報告書 §2 に記した。
