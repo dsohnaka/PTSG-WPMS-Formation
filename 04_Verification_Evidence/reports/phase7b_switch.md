@@ -2,9 +2,9 @@
 
 *CC0 · opened 2026-12-17 by Claude Code for the architect, per `PHASE7B_BRIEF_GO_Time_Checks_2026-12-16.md` (the amanuensis, 2026-12-16). Build: the 50 MHz revision, NMAX 1,008 (the architect, 2026-12-17: "従来の50MHz、NMAX1008版に対して"). Normative: Register W v0.9.1 (W-R32, W-R33, W-R34); the customer's reply of 2026-12-15 §2.1; customer Ch.5 (`FPGA_Spectrum_Engine_OpenPrompt` @ 891fce6) §5.4–§5.6; Register Map v0.4 §7.*
 
-*State (2026-12-17): **done in RTL-SIM, E1–E10 as expected (§2); E11, the 50 MHz fit, and the board check (§4) are the architect's.** §0 and §1 were committed before any change to `hw/`, at **2f7956d**, and are left as written; the deviations are in §5. The main one: §0 D1's remedy was replaced by SD-20's existing ruling (§5 D1′).*
+*State (2026-12-18, final): **done in RTL-SIM, E1–E10 as expected (§2); E11, the architect's 50 MHz fit of 2026-12-18, as expected: timing met, the switch +37 ALMs (§2). The board check (§4), 2026-12-18: 9/9 ok.** Phase 7b-1 is complete; 7b-2 and 7c are not started (brief). §0 and §1 were committed before any change to `hw/`, at **2f7956d**, and are left as written; the deviations are in §5. The main one: §0 D1's remedy was replaced by SD-20's existing ruling (§5 D1′).*
 
-*状態（2026-12-17）：**RTL-SIM で完了。E1〜E10 は期待どおり（§2）。E11（50 MHz のフィット）と実機確認（§4）はアーキテクト。** §0・§1 は `hw/` を変える前に 2f7956d でコミットし、そのまま残した。逸脱は §5 に記す。主なものは、§0 D1 の対処を既存の SD-20 の裁定に置き換えたこと（§5 D1′）。*
+*状態（2026-12-18）：**RTL-SIM で完了。E1〜E10 は期待どおり（§2）。E11（アーキテクトの 50 MHz フィット、2026-12-18）も期待どおり：タイミング充足、スイッチ +37 ALM。実機確認（§4、2026-12-18）も 9/9 ok。** Phase 7b-1 は完了。7b-2・7c には着手していない（ブリーフどおり）。 §0・§1 は `hw/` を変える前に 2f7956d でコミットし、そのまま残した。逸脱は §5 に記す。主なものは、§0 D1 の対処を既存の SD-20 の裁定に置き換えたこと（§5 D1′）。*
 
 **和文要旨.**
 - スイッチの GO 時検査を、顧客の REJECT コード（W-R33）に揃えた（`wpms_switch.v` RH004）。
@@ -192,7 +192,7 @@ Evidence: `rtl_sim/2026-12-17_phase7b_switch/` (`observation.md`, `logs/`, `boar
 | E8 | `cosim_board.py`, both budgets | as today; ew6 refused (D2) | **PASS, 18 runs**. The JSON observed sections and expected captures of origin, first_go, full8, ew2–ew5 and pcm are **identical to the baseline** at both budgets. **ew6**: the GO refused, LAST_REJECT 0x16; GO_SEQ stays 1; no error; bundles 63/63 and banks 64/64 equal to the model (the origin playing on); C4's trigger never fires. `logs/e8_compare.txt`, `board/ew6_*.json` |
 | E9 | the GUI | 9/9; PASS; 2,808 GOs, 0 refused, 9,571 / 9,571 | `test_gui_bridge.py` **PASS, 9/9**; `check_host_tcl.py` **PASS**; replay of `wpms_gui_20261015_195411.json.gz`: **PASS, the numbers of 2026-10-15**: 2,808 GOs, 0 refused, 2,809 / 2,809 APPLY, 36,178 transactions equal to the model, 9,571 / 9,571 samples; the report is identical to the baseline's, run time aside |
 | E10 | the Lab | PASS; 0 refused, 533 / 533 | `test_lab.py --v2` **PASS**; replay of `v_l2_lab.json` **PASS**: 4,351 transactions, 0 refused, 533 / 533 samples |
-| E11 | Quartus, 50 MHz | timing met; tens of ALMs | **the architect's.** ESTIMATE (yowasp-yosys, `run_phase5.sh` step 6) for `wpms_switch`: 2,794 → 3,016 6-LUTs, 1,275 → 1,312 FF; ALUT_ARITH and M10K unchanged |
+| E11 | Quartus, 50 MHz | timing met; tens of ALMs | **met** (the architect's compile of main 8c62a83, 2026-12-18, SignalTap in; STA + Fitter). Every clock meets at every corner, TNS 0; clk_sys **+0.425 ns** setup (Slow 0 °C), +0.054 ns hold, MPW +4.540 ns as before (SYS_DUTY unchanged). Against the like-for-like SignalTap build of 2026-10-04 (RH003): −0.132 ns of setup slack; no path list in the report. `wpms_switch` **1,697.0 ALMs, +37.3** against the third fit (1,659.7); +71 ALUTs, +17 registers, M10K unchanged. The Yosys ESTIMATE was 2,794 → 3,016 6-LUTs, 1,275 → 1,312 FF. `quartus/2026-12-18_DE10_Nano_wpms_7b/` |
 
 Also run:
 - `board7b`, the board check's own transactions: 20/20 expectations at both budgets, the sound unchanged.
@@ -255,6 +255,10 @@ On the new 50 MHz image, right after programming:
 
 The same transactions run in RTL-SIM as case `board7b`: 20/20 expectations, the sound unchanged, at both budgets (§2).
 
+**Result (the architect, 2026-12-18): passed, 9/9 `ok`.** On the image of the fit of §2 E11, after the architect heard the test origin's Dirichlet kernel as normal. CONFIG `2003F081`; the GO refused (the write answered REFUSED); LAST_REJECT `00000315`; REJECT[0] 0 → 1; GO_SEQ 3 → 3; SWEEP_COMMIT `40000000`, then `00000000` after the same-value OWNER write; everything cleared; SWEEP_ACTIVE `00000001` throughout. 7 writes and 13 reads, as in `board7b`. Step 3 (the GUI) was not reported. Evidence: `board/2026-12-18_phase7b_check/` (`check_7b.log`, `observation.md`). The console's one `TBBmalloc: …` line is an information message of Quartus's TBB memory allocator on Windows, not an error.
+
+**結果（2026-12-18）：合格、9/9 ok。**
+
 **和文.** 新しい 50 MHz イメージを書き込んだら、次の順に確認してほしい（約 5 分）。
 - 試験原点が鳴ることを確かめる。
 - `host/wpms_phase7b_check.tcl` を実行する。意図的に 1 回拒否させ（P = 9）、コード 0x15/3 を読み、OWNER で解除し、最後にすべて消す。各行が `ok` で終われば合格で、音は変わらない。
@@ -273,7 +277,7 @@ The same transactions run in RTL-SIM as case `board7b`: 20/20 expectations, the 
 2. **The ROM's list has 21 writes, not 22** (§0 D1). 22 is the test image's, with its extra TEST_ORIGIN.
 3. **E1: CONFIG differs, by design.** E1 said "port-0 answers identical to today's". The one exception is CONFIG, which now carries N_MIN in [31:24] (brief §2.3; E2 r). The comparison maps the baseline's CONFIG reads (0x0003_F081 → 0x2003_F081, 0x0008_0081 → 0x2008_0081) before comparing; nothing else differs.
 4. **A wrong expectation of my own, caught by the first run.** In case `codes`, steps (i) and (k) first used block 3 as "N never written". The E4 step before them had written and fired block 3, so the switch and the model answered correctly (0x15/2 and 0x16), and my expectation was wrong. The steps use block 7 (never written) since. The §1 table names no block for (i) and (k), so it is unchanged.
-5. **E11's "tens of ALMs"** cannot be checked here. The Yosys ESTIMATE for `wpms_switch` is +222 6-LUTs (2,794 → 3,016) and +37 FF (1,275 → 1,312; 16 for the LE0 shadow, 21 for LAST_REJECT). On the third fit Yosys's LUT count overstated the Fitter's ALMs by far (fit-3 observation, H7), so the Fitter's number is the one to record.
+5. **E11's "tens of ALMs"** cannot be checked here. The Yosys ESTIMATE for `wpms_switch` is +222 6-LUTs (2,794 → 3,016) and +37 FF (1,275 → 1,312; 16 for the LE0 shadow, 21 for LAST_REJECT). On the third fit Yosys's LUT count overstated the Fitter's ALMs by far (fit-3 observation, H7), so the Fitter's number is the one to record. *Recorded 2026-12-18:* the Fitter's delta is **+37 ALMs** (+71 ALUTs, +17 registers), inside "tens of ALMs" (§2 E11).
 6. **W2 lost its bite through D1′, and got it back.**
    - W2 ("GO_ALL fires only the issuing port's items") was killed by `random`, when the ROM's GO_ALL met items the host had armed.
    - With SD-20's exception, the ROM's own OWNER write now disarms those items first, so `random` no longer reaches the defect: the first final run reported 32/33.

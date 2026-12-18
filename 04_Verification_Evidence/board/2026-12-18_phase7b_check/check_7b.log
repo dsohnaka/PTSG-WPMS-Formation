@@ -1,0 +1,55 @@
+Info: *******************************************************************
+Info: Running Quartus Prime Signal Tap
+    Info: Version 23.1std.1 Build 993 05/14/2024 SC Lite Edition
+    Info: Copyright (C) 2024  Intel Corporation. All rights reserved.
+    Info: Your use of Intel Corporation's design tools, logic functions 
+    Info: and other software and tools, and any partner logic 
+    Info: functions, and any output files from any of the foregoing 
+    Info: (including device programming or simulation files), and any 
+    Info: associated documentation or information are expressly subject 
+    Info: to the terms and conditions of the Intel Program License 
+    Info: Subscription Agreement, the Intel Quartus Prime License Agreement,
+    Info: the Intel FPGA IP License Agreement, or other applicable license
+    Info: agreement, including, without limitation, that your use is for
+    Info: the sole purpose of programming logic devices manufactured by
+    Info: Intel and sold by Intel or its authorized distributors.  Please
+    Info: refer to the applicable agreement for further details, at
+    Info: https://fpgasoftware.intel.com/eula.
+    Info: Processing started: Fri Dec 18 18:21:14 2026
+Info: Command: quartus_stp -t host\wpms_phase7b_check.tcl
+wpms: DE-SoC [USB-1] / @2: 5CSEBA6(.|ES)/5CSEMA6/.. (0x02D020DD), HOST = instance 0, source 000000000000
+R 002 -> 2003F081  CONFIG
+  CONFIG (N_MIN in [31:24])          2003F081   expected 2003F081   ok
+R 009 -> 00000003  GO_SEQ
+R 030 -> 00000000  REJECT0
+R 292 -> 00000001  SWEEP_ACTIVE
+W 290 00000009 -> 00000009  SWEEP = {P = 9}
+W 291 40000000 -> 40000000  SWEEP_COMMIT: arm
+W 008 00000001 -> 00000000 REFUSED  GO: to be refused, 0x15 detail 3
+R 038 -> 00000315  LAST_REJECT
+  LAST_REJECT                        00000315   expected 00000315   ok
+R 030 -> 00000001  REJECT0
+  REJECT[0] - before                 00000001   expected 00000001   ok
+R 009 -> 00000003  GO_SEQ
+  GO_SEQ - before                    00000000   expected 00000000   ok
+R 291 -> 40000000  SWEEP_COMMIT
+  SWEEP_COMMIT (armed, frozen)       40000000   expected 40000000   ok
+R 020 -> 00000000  OWNER
+W 020 00000000 -> 00000000  OWNER, the same value: disarms
+R 291 -> 00000000  SWEEP_COMMIT
+  SWEEP_COMMIT (disarmed)            00000000   expected 00000000   ok
+W 290 00000001 -> 00000001  SWEEP staged = the word in effect again
+W 038 FFFFFFFF -> 00000000  LAST_REJECT cleared
+W 030 FFFFFFFF -> 00000000  REJECT[0] cleared
+R 038 -> 00000000  LAST_REJECT
+  LAST_REJECT                        00000000   expected 00000000   ok
+R 030 -> 00000000  REJECT0
+  REJECT[0]                          00000000   expected 00000000   ok
+R 292 -> 00000001  SWEEP_ACTIVE
+  SWEEP_ACTIVE (unchanged)           00000001   expected 00000001   ok
+Info (23030): Evaluation of Tcl script host\wpms_phase7b_check.tcl was successful
+Info: Quartus Prime Signal Tap was successful. 0 errors, 0 warnings
+    Info: Peak virtual memory: 4574 megabytes
+    Info: Processing ended: Fri Dec 18 18:21:16 2026
+    Info: Elapsed time: 00:00:02
+    Info: Total CPU time (on all processors): 00:00:00
