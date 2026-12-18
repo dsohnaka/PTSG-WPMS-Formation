@@ -2,9 +2,9 @@
 
 *CC0 · opened 2026-12-17 by Claude Code for the architect, per `PHASE7B_BRIEF_GO_Time_Checks_2026-12-16.md` (the amanuensis, 2026-12-16). Build: the 50 MHz revision, NMAX 1,008 (the architect, 2026-12-17: "従来の50MHz、NMAX1008版に対して"). Normative: Register W v0.9.1 (W-R32, W-R33, W-R34); the customer's reply of 2026-12-15 §2.1; customer Ch.5 (`FPGA_Spectrum_Engine_OpenPrompt` @ 891fce6) §5.4–§5.6; Register Map v0.4 §7.*
 
-*State (2026-12-18): **done in RTL-SIM, E1–E10 as expected (§2); E11, the architect's 50 MHz fit of 2026-12-18, as expected: timing met, the switch +37 ALMs (§2). The board check (§4) is the architect's.** §0 and §1 were committed before any change to `hw/`, at **2f7956d**, and are left as written; the deviations are in §5. The main one: §0 D1's remedy was replaced by SD-20's existing ruling (§5 D1′).*
+*State (2026-12-18, final): **done in RTL-SIM, E1–E10 as expected (§2); E11, the architect's 50 MHz fit of 2026-12-18, as expected: timing met, the switch +37 ALMs (§2). The board check (§4), 2026-12-18: 9/9 ok.** Phase 7b-1 is complete; 7b-2 and 7c are not started (brief). §0 and §1 were committed before any change to `hw/`, at **2f7956d**, and are left as written; the deviations are in §5. The main one: §0 D1's remedy was replaced by SD-20's existing ruling (§5 D1′).*
 
-*状態（2026-12-18）：**RTL-SIM で完了。E1〜E10 は期待どおり（§2）。E11（アーキテクトの 50 MHz フィット、2026-12-18）も期待どおり：タイミング充足、スイッチ +37 ALM。実機確認（§4）はアーキテクト。** §0・§1 は `hw/` を変える前に 2f7956d でコミットし、そのまま残した。逸脱は §5 に記す。主なものは、§0 D1 の対処を既存の SD-20 の裁定に置き換えたこと（§5 D1′）。*
+*状態（2026-12-18）：**RTL-SIM で完了。E1〜E10 は期待どおり（§2）。E11（アーキテクトの 50 MHz フィット、2026-12-18）も期待どおり：タイミング充足、スイッチ +37 ALM。実機確認（§4、2026-12-18）も 9/9 ok。** Phase 7b-1 は完了。7b-2・7c には着手していない（ブリーフどおり）。 §0・§1 は `hw/` を変える前に 2f7956d でコミットし、そのまま残した。逸脱は §5 に記す。主なものは、§0 D1 の対処を既存の SD-20 の裁定に置き換えたこと（§5 D1′）。*
 
 **和文要旨.**
 - スイッチの GO 時検査を、顧客の REJECT コード（W-R33）に揃えた（`wpms_switch.v` RH004）。
@@ -254,6 +254,10 @@ On the new 50 MHz image, right after programming:
 3. **The GUI** opened briefly: REJECT[0] shows "+0 since connect".
 
 The same transactions run in RTL-SIM as case `board7b`: 20/20 expectations, the sound unchanged, at both budgets (§2).
+
+**Result (the architect, 2026-12-18): passed, 9/9 `ok`.** On the image of the fit of §2 E11, after the architect heard the test origin's Dirichlet kernel as normal. CONFIG `2003F081`; the GO refused (the write answered REFUSED); LAST_REJECT `00000315`; REJECT[0] 0 → 1; GO_SEQ 3 → 3; SWEEP_COMMIT `40000000`, then `00000000` after the same-value OWNER write; everything cleared; SWEEP_ACTIVE `00000001` throughout. 7 writes and 13 reads, as in `board7b`. Step 3 (the GUI) was not reported. Evidence: `board/2026-12-18_phase7b_check/` (`check_7b.log`, `observation.md`). The console's one `TBBmalloc: …` line is an information message of Quartus's TBB memory allocator on Windows, not an error.
+
+**結果（2026-12-18）：合格、9/9 ok。**
 
 **和文.** 新しい 50 MHz イメージを書き込んだら、次の順に確認してほしい（約 5 分）。
 - 試験原点が鳴ることを確かめる。
