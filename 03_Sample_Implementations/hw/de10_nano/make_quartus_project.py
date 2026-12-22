@@ -61,6 +61,11 @@
 #                                          and MANIFEST.txt are plain ASCII with LF line ends, the same bytes on
 #                                          every OS and locale; --check fails a .qsf or .qpf that is not ASCII.
 #                                          (The same fix as FPGA Blue Fec No01's generator, RH007 there.)
+# 006 2026-12-22       Claude Code   Fix : every input is looked for before anything is copied. With PTSG-Core not
+#                                          checked out beside this repository, the run used to copy 21 sources
+#                                          and then stop at ptsg_imem.v with one line, leaving a build folder
+#                                          that looked half made and held no .qpf or .qsf. It now copies nothing,
+#                                          lists every missing file, and says where PTSG-Core is looked for (WS).
 # ============================================================================
 import argparse, datetime, glob, hashlib, os, re, shutil, subprocess, sys, tempfile
 
@@ -182,7 +187,24 @@ def git_head():
         return "unknown"
 
 
+def missing_inputs():
+    """Every file make() copies, looked for before anything is copied."""
+    need = list(SOURCES) + list(INCLUDES) + list(MEMORIES) + [SDC, ("de10_nano", "report_setup_paths.tcl"),
+                                                              ("de10_nano", STP)]
+    return [(d, src_path(d, f)) for d, f in need if not os.path.exists(src_path(d, f))]
+
+
 def make(out):
+    gone = missing_inputs()
+    if gone:
+        msg = ["make_quartus_project: nothing was written; these inputs are missing:"]
+        msg += [f"  {s}" for _, s in gone]
+        if any(d == "@core" for d, _ in gone):
+            msg += [f"PTSG-Core is looked for at {os.path.join(WS, 'PTSG-Core')}: clone it beside this",
+                    "repository (the same parent folder), or set the environment variable WS to the folder",
+                    "that holds PTSG-Core.",
+                    "PTSG-Core はこのリポジトリと同じ親フォルダに置いてください(または環境変数 WS でその親フォルダを指定)。"]
+        raise SystemExit("\n".join(msg))
     os.makedirs(out, exist_ok=True)
     man, files = [], dict(verilog=[], include=[], mif=[], sdc=None)
 
