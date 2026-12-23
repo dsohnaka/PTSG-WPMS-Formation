@@ -1,0 +1,24 @@
+T8 643.0 s ... the end of the recording, 284.6 s
+envelope correlation of the analysis's model (gain -14.72 dB, floor -77.6 dBFS) in 30 s windows:
+   643.0 s: r 0.9999; rec peak 10 ms RMS  -26.7 dBFS
+   673.0 s: r 0.9975; rec peak 10 ms RMS  -38.1 dBFS
+   703.0 s: r 0.9970; rec peak 10 ms RMS  -46.3 dBFS
+   733.0 s: r 0.9998; rec peak 10 ms RMS  -41.2 dBFS
+   763.0 s: r 0.9373; rec peak 10 ms RMS  -41.7 dBFS
+   793.0 s: r 0.9989; rec peak 10 ms RMS  -38.8 dBFS
+   823.0 s: r 0.9967; rec peak 10 ms RMS  -39.0 dBFS
+   853.0 s: r 0.9969; rec peak 10 ms RMS  -37.6 dBFS
+   883.0 s: r 0.8968; rec peak 10 ms RMS  -37.7 dBFS
+   913.0 s: r 0.4930; rec peak 10 ms RMS  -33.0 dBFS
+the chain against the replay over T8 (bands of the cross-spectrum where the replay has energy, coherence > 0.9):
+     20 ...    60 Hz: |H|  -12.74 dB, phase   +10.4 deg, group delay +0.7656 ms, 25 bins, median coherence 0.9964
+     60 ...   200 Hz: |H|  -12.63 dB, phase    +2.3 deg, group delay +0.0993 ms, 92 bins, median coherence 0.9988
+    200 ...  1000 Hz: |H|  -12.64 dB, phase    -1.2 deg, group delay +0.0038 ms, 532 bins, median coherence 0.9969
+   1000 ...  3000 Hz: |H|  -12.76 dB, phase    -0.5 deg, group delay +0.0046 ms, 1356 bins, median coherence 0.9819
+   3000 ...  6000 Hz: |H|  -13.24 dB, phase   -21.2 deg, group delay -0.0264 ms, 1343 bins, median coherence 0.9395
+   6000 ... 10000 Hz: |H|  -13.45 dB, phase    -1.4 deg, group delay -0.0049 ms, 395 bins, median coherence 0.9338
+  10000 ... 15000 Hz: |H|  -13.30 dB, phase    +7.9 deg, group delay +0.0049 ms, 84 bins, median coherence 0.9288
+  15000 ... 18000 Hz: |H|  -13.06 dB, phase    +3.9 deg, group delay +0.0378 ms, 47 bins, median coherence 0.9381
+  18000 ... 20000 Hz: (no bins)
+  20000 ... 22000 Hz: |H|  -13.37 dB, phase   -69.0 deg, group delay +0.0831 ms, 30 bins, median coherence 0.9098
+  22000 ... 23500 Hz: (no bins)
