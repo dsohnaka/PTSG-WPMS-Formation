@@ -1,0 +1,21 @@
+takes (s after T1): {'T1': 0.0, 'T2': 72.12, 'T3': 144.19, 'T3_seed': 177.91, 'T4': 225.69, 'T5': 298.22, 'T6': 371.64, 'T6_0': 393.23, 'T6_1': 413.54, 'T6_2': 437.64, 'T6_3': 494.79, 'T7': 543.59, 'T8': 642.98} missing []
+timeline problems: []
+fit rms samples: 168.82987975698623
+render_float L: first |x| >= full scale at 575.595750 s after T1
+render_float R: first |x| >= full scale at 575.595750 s after T1
+render_exact first CLIP (L, R): [575.59575, 575.59575] [30941961, 30941961]
+T7 G writes (s after T1, G): [(563.218, 8), (579.313, 7), (601.586, 6), (628.322, 7), (628.579, 8), (628.826, 9)]
+G=8 step: float samples with |x| >= 1 - 2^-23 (either ch): 16 16
+G=8 step exact: clip flags L 16 R 16 ; samples at +-full scale L 16 R 16
+exact first clip in G=8 step: [575.59575, 575.59575]
+CLIP reads near the first clip (s after T1, value): [(573.847, 0), (574.104, 0), (574.359, 0), (574.618, 0), (574.874, 0), (575.132, 0), (575.388, 0), (575.643, 3), (575.903, 3), (576.159, 3), (576.415, 3), (576.671, 3), (576.926, 3), (577.183, 3), (577.438, 3)]
+replay peak T1: -12.44 dBFS
+replay peak T2: -5.37 dBFS
+replay peak T3: -10.03 dBFS
+replay peak T4: -8.04 dBFS
+replay peak T5: -8.47 dBFS
+replay peak T6: -6.58 dBFS
+replay peak T7: 0.00 dBFS
+replay peak T8: -5.86 dBFS
+
+[exited with code 0]

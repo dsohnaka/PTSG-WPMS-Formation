@@ -23,6 +23,10 @@
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-12-18       Claude Code   Add : First version (LAB_BOARD_PLAN_2026-12-16 §5 B0).
+# 002 2026-12-23       Claude Code   Add : session(t6_steps=, t7_back=) for the two self-test cases of
+#                                          LAB_B2_BRIEF_2026-12-22 §3: Raw typed in steps between T6's p = 1 hold
+#                                          and its Raw hold; T7 returning to G = 9 after G = 6. Off by default:
+#                                          the B0 session is unchanged.
 # ============================================================================
 import json, math, os, random, sys
 
@@ -189,7 +193,8 @@ def preset(name):
 T6_RAW = dict(win_mode="raw", win_start_db=0.0, win_slope_db=-0.4, win_curv_db=0.0035)
 
 
-def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=120.0):
+def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=120.0, t6_steps=False,
+            t7_back=False):
     """Play the session sheet's takes on a VirtualBoard. Returns (log doc, board, marks): marks are the
     virtual times of the script's own steps (T0 on/off, each take's start)."""
     rng = random.Random(seed)
@@ -247,6 +252,12 @@ def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=
             load("lab_t3_single")
             run(0.5)
             for k, kw in enumerate((dict(win_pos=0.0), dict(win_pos=0.5), dict(win_pos=1.0), T6_RAW)):
+                if k == 3 and t6_steps:           # Raw typed in steps, as on the board (2026-12-22)
+                    for kw_ in (dict(win_mode="raw", win_start_db=0.0, win_slope_db=-0.4, win_curv_db=0.0),
+                                dict(win_curv_db=0.002)):
+                        if ctl.set_block(0, **kw_):
+                            raise RuntimeError("T6 step")
+                        run(12.0)
                 marks[f"T6_{k}"] = vt.t
                 pr = ctl.set_block(0, **kw)
                 if pr:
@@ -256,7 +267,7 @@ def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=
             marks["T7"] = vt.t
             load(t2_preset)
             run(8.0)
-            for g in (8, 7, 6):
+            for g in (8, 7, 6) + ((9,) if t7_back else ()):
                 ctl.set_g(g)
                 run(8.0)
         marks["T8"] = vt.t

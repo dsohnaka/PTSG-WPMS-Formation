@@ -28,18 +28,24 @@
 #      T3 RMS and crest over whole periods, band-filtered, zero and Schroeder;
 #      T4 B's pulse after A's (band-filtered peaks), expected from the log:
 #         tau_B - tau_A plus the difference of the blocks' first played sweeps;
-#      T5 envelope; T6 spectral centroid of each hold (Hann, whole periods);
+#      T5 envelope; T6 spectral centroid of each hold (Hann, whole periods),
+#         a hold ending at the next GO on its block (RH002);
 #      T7 every CLIP read of the log against the replay's sticky clip, and
-#         CLIP 0 while the headroom indicator is below 0 dBFS;
+#         CLIP 0 while the headroom indicator is below 0 dBFS, judged before
+#         the replay's first clip only (CLIP is sticky; RH002);
 #      T8 REJECT[0] since connect 0; envelope; E-BIT (option A): windows of
 #         0.25 s at each take's start + 2 s, bit for bit (render_exact).
 #      Envelopes: RMS in 10 ms frames; the model is sqrt(g^2 E_replay^2 + F^2)
-#      with F the floor of T0; normalized (Pearson) correlation.
+#      with F the floor of T0; normalized (Pearson) correlation. T2, T5 and T8
+#      on both channels, each with its own gain and floor; T1 gives the right
+#      channel's gain and delay against the left (L = R there) (RH002).
 #   5. --selftest: synthetic recordings of a scripted session
 #      (lab_session_sim.py): +20 ppm, a random offset, the 250 Hz comb at
 #      -57 dBFS, white noise at -80 dBFS (option B), and an option A capture.
 #      Every feature within a tenth of its tolerance; five mutants caught
-#      (tau +50 ms, crest +2 dB, centroid +5 %, period +10 ms, a missing take).
+#      (tau +50 ms, crest +2 dB, centroid +5 %, period +10 ms, a missing take);
+#      two sessions more (RH002): a T6 hold followed by intermediate Raw settings,
+#      and T7 returning to G = 9 after the first clip.
 #
 #   python3 analyze_lab_recording.py LOG.json REC.wav [--option A|B] [--expected E.json] [--out DIR]
 #   python3 analyze_lab_recording.py --selftest [--out DIR]
@@ -47,6 +53,12 @@
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-12-18       Claude Code   Add : First version (LAB_BOARD_PLAN_2026-12-16 §5 B0).
+# 002 2026-12-23       Claude Code   Chg : LAB_B2_BRIEF_2026-12-22 §3, before the WAV: a T6 hold ends at the next
+#                                          GO on its block; T7's "CLIP 0 while the indicator < 0 dBFS" judges only
+#                                          the reads before the replay's first clip; T2, T5, T8 envelopes for the
+#                                          right channel too, and T1's right/left gain and delay. Self-test: two
+#                                          cases more (an intermediate setting after a hold; G back to 9 after a
+#                                          clip). No tolerance and no expected value changed.
 # ============================================================================
 import argparse, copy, glob, json, math, os, sys, time, wave
 
@@ -303,6 +315,14 @@ def play_start(tl, b, n_seed):
     return None
 
 
+def next_go_on(tl, b, n_after):
+    """The first landing after n_after that writes block b (None if none)."""
+    for L in tl.landings:
+        if L.n > n_after and b in L.blocks:
+            return L.n
+    return None
+
+
 def last_seed(tl, b, n_before):
     n = None
     for L in tl.landings:
@@ -405,7 +425,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
     Xr *= pol
     # pass 2..3: the replay at the recorder's instants; residual lags at the anchors
     for it in range(2):
-        P2, _ = R.render_float(tl, (0 - a) / b, 1.0 / b, len(X), dtype=np.float32)
+        P2, P2R = R.render_float(tl, (0 - a) / b, 1.0 / b, len(X), dtype=np.float32)
         S2 = 24
         q = []
         for k0 in range(S2, len(X) - W - S2, step):
@@ -427,12 +447,16 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         if abs(b - 1) > 1e-6:
             notes.append(f"option A: the capture's clock is {(b - 1) * 1e6:+.3f} ppm from the board's (expected 0)")
         a, b = float(round(a)), 1.0
-        P2, _ = R.render_float(tl, -a, 1.0, len(X), dtype=np.float32)
+        P2, P2R = R.render_float(tl, -a, 1.0, len(X), dtype=np.float32)
     m_of = lambda n: a + b * n
     n_of = lambda m: (m - a) / b
     strong = np.abs(P2) > 1e-3
     gain = float(np.dot(X[strong], P2[strong]) / np.dot(P2[strong].astype(float), P2[strong]))
+    strong_r = np.abs(P2R) > 1e-3
+    gain_r = float(np.dot(Xr[strong_r], P2R[strong_r]) / np.dot(P2R[strong_r].astype(float), P2R[strong_r])) \
+        if strong_r.any() else 0.0
     align = dict(offset_samples=a + b * n_T1, ppm=(b - 1) * 1e6, a=a, b=b, polarity=int(pol), gain_db=db(gain),
+                 gain_right_db=db(gain_r),
                  anchors=int(keep2.sum()), residual_rms_samples=rms2, take_onset_T1_sample=m_of(n_T1))
     log(f"  alignment: T1 onset at recorder sample {m_of(n_T1):.2f}, clock {(b - 1) * 1e6:+.3f} ppm, "
         f"gain {db(gain):+.2f} dB, polarity {'+' if pol > 0 else '-'}")
@@ -448,7 +472,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
     # ---- T0: the floor ---------------------------------------------------------------------------------
     m_T1 = int(m_of(n_T1))
     e0 = frames_rms(X[:max(m_T1 - FS // 2, 0)])
-    floor_pow, comb = 0.0, []
+    floor_pow, floor_pow_r, comb = 0.0, 0.0, []
     T0 = {}
     if len(e0) >= 100:
         Wf = min(500, len(e0))
@@ -457,6 +481,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         f0, f1 = j0 * FRAME, (j0 + Wf) * FRAME
         x0 = X[f0:f1]
         floor_pow = float(np.mean(x0 * x0))
+        floor_pow_r = float(np.mean(Xr[f0:f1] ** 2))
         T0 = dict(start_s=f0 / FS, length_s=(f1 - f0) / FS, rms_dbfs=db(math.sqrt(floor_pow)),
                   zero=bool(np.all(XL[f0:f1] == 0) and np.all(XR[f0:f1] == 0)))
         comb = comb_lines(x0, f0)
@@ -469,12 +494,16 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         notes.append("T0: the recording starts less than 1.5 s before T1; no floor")
 
     def env_row(take, key, n0, n1):
+        """Both channels, each with its own gain and floor; the right with the left's tolerance (RH002)."""
         m0, m1 = seg_m(n0, n1)
-        ex, ep = frames_rms(X[m0:m1]), frames_rms(P2[m0:m1])
-        model = np.sqrt(gain * gain * ep * ep + floor_pow)
-        r = float(np.corrcoef(ex, model)[0, 1])
-        rows.append(Row(take, "envelope correlation (10 ms RMS)", 1.0, r, TOL[key], "min"))
-        return r
+        out = []
+        for name, x, p, g, fp in (("", X, P2, gain, floor_pow), (", right", Xr, P2R, gain_r, floor_pow_r)):
+            ex, ep = frames_rms(x[m0:m1]), frames_rms(p[m0:m1])
+            model = np.sqrt(g * g * ep * ep + fp)
+            r = float(np.corrcoef(ex, model)[0, 1])
+            rows.append(Row(take, f"envelope correlation{name} (10 ms RMS)", 1.0, r, TOL[key], "min"))
+            out.append(r)
+        return out
 
     # ---- T1 ------------------------------------------------------------------------------------------
     e1 = E["takes"]["T1"]
@@ -559,6 +588,21 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
                         TOL["T1 null spacing ms"], unit="ms", note=note))
         rows.append(Row("T1", "main lobe period (s)", e1["lobe_period_s"], None, kind="info",
                         note="shown, not measured in 60 s"))
+        # the right channel against the left, where L = R (the test origin routes block 0 to both)
+        cm0, cm1 = seg_m(n0 + int(0.5 * FS), n0 + 10 * FS)
+        Sd = 96
+        if cm0 - Sd >= 0 and cm1 + Sd <= len(Xr):
+            lag_rl, rho_rl, sg_rl = xcorr_lag(Xr[cm0 - Sd:cm1 + Sd], X[cm0:cm1], Sd)
+            pl = P2[cm0:cm1].astype(float)
+            pr_ = P2R[cm0:cm1].astype(float)
+            gl1 = float(np.dot(X[cm0:cm1], pl) / np.dot(pl, pl))
+            gr1 = float(np.dot(Xr[cm0:cm1], pr_) / np.dot(pr_, pr_))
+            rows.append(Row("T1", "right / left gain (dB)", None, db(abs(gr1)) - db(abs(gl1)), kind="info", unit="dB",
+                            note=f"each against the replay over T1's 0.5 ... 10 s; session gains L {db(gain):+.2f}, "
+                                 f"R {db(gain_r):+.2f} dB"))
+            rows.append(Row("T1", "right - left delay (samples)", None, lag_rl, kind="info", unit="samples",
+                            note=f"{lag_rl / FS * 1e6:+.2f} us; correlation {rho_rl:.4f}, polarity "
+                                 f"{'+' if sg_rl > 0 else '-'}"))
 
     # ---- band peaks (T2, T4) -----------------------------------------------------------------------------
     def band_peaks(n0, n1, band, period_s, skip_s=0.25):
@@ -678,7 +722,8 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         for h, hold in enumerate(e6["holds"]):
             if hs[h] is None:
                 continue
-            n1 = hs[h + 1] if h + 1 < len(hs) and hs[h + 1] is not None else span["T6"][1]
+            n_go = next_go_on(tl, 0, hs[h])         # the hold ends at the next GO on its block (RH002)
+            n1 = min(x for x in (n_go, span["T6"][1]) if x is not None)
             m0, m1 = seg_m(hs[h] + int(0.3 * FS), n1 - int(0.05 * FS))
             k = int((m1 - m0) // Pm)
             if k < 1:
@@ -691,7 +736,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
             band = (f >= e3["band_hz"][0] - 10) & (f <= e3["band_hz"][1] + 10)
             cen = float(np.sum(f[band] * Z[band]) / np.sum(Z[band]))
             rows.append(Row("T6", f"centroid, {hold['hold']}", hold["centroid_hz"], cen, TOL["T6 centroid %"],
-                            "rel%", "Hz", note=f"{k} periods"))
+                            "rel%", "Hz", note=f"{k} periods, {(n1 - hs[h]) / FS:.1f} s held"))
 
     # ---- T7: CLIP ------------------------------------------------------------------------------------
     clips = log_reads(doc, fit, A_CLIP)
@@ -713,19 +758,26 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         n0, n1 = span["T7"]
         gs = [(n0, None)] + [(m.n, m.value & 15) for m in tl.masters if m.what == "g_ctrl" and n0 < m.n < n1]
         ind = {x["G"]: x["indicator_dbfs"] for x in E["takes"]["T7"]["indicator"]}
+        # CLIP is sticky: only the reads before the replay's first clip can test "0 while < 0 dBFS" (RH002)
+        fcs = [f_ for f_ in first if f_ is not None]
+        n_fc = min(fcs) if fcs else None
+        margin = 3 * max(tl.info.get("fit_rms_samples") or 0, 50)
         steps, viol = [], 0
         for i, (ns, g) in enumerate(gs):
             g = int(tl.g_at(np.array([ns + 1]))[0]) if g is None else g
             ne = gs[i + 1][0] if i + 1 < len(gs) else n1
-            rd = [v & 3 for n, v in clips if ns < n < ne]
+            judged = n_fc is None or ns < n_fc - margin
+            lim = ne if n_fc is None else min(ne, n_fc - margin)
+            rd = [v & 3 for n, v in clips if ns < n < lim] if judged else []
             last = rd[-1] if rd else None
-            steps.append(dict(G=g, indicator_dbfs=ind.get(g), clip_read=last))
-            if ind.get(g) is not None and ind[g] < 0 and last:
+            steps.append(dict(G=g, indicator_dbfs=ind.get(g), clip_read=last, judged=judged))
+            if judged and ind.get(g) is not None and ind[g] < 0 and last:
                 viol += 1
         rows.append(Row("T7", "CLIP 0 while the indicator < 0 dBFS", 0, viol, kind="exact",
-                        note="; ".join(f"G {s['G']}: ind {s['indicator_dbfs']:+.2f} dBFS, CLIP {s['clip_read']}"
-                                       if s["indicator_dbfs"] is not None else f"G {s['G']}: CLIP {s['clip_read']}"
-                                       for s in steps)))
+                        note="; ".join((f"G {s['G']}: ind {s['indicator_dbfs']:+.2f} dBFS, CLIP {s['clip_read']}"
+                                        if s["indicator_dbfs"] is not None else f"G {s['G']}: CLIP {s['clip_read']}")
+                                       + ("" if s["judged"] else " (after the first predicted clip: not judged)")
+                                       for s in steps) + f"; first predicted clip {fmt_s(n_fc, n_T1)} after T1"))
 
     # ---- T8 ------------------------------------------------------------------------------------------
     rj = log_reads(doc, fit, A_REJECT0)
@@ -917,7 +969,7 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True):
             ebit.append((T_log[k] + 2 * FS, T_log[k] + 2 * FS + FS // 4))
     results, ok_all = [], True
 
-    def run(name, tl_truth, option, d=doc, expect=None, scale=0.1, mute_=mute, n_r0=n_rec0, cnt=count):
+    def run(name, tl_truth, option, d=doc, expect=None, scale=0.1, mute_=mute, n_r0=n_rec0, cnt=count, n_t1=None):
         t1 = time.time()
         XL, XR = S.synthesize(tl_truth, n_r0, cnt, ppm=20.0, mute=mute_, option=option,
                               exact_windows=ebit if option == "A" else (), seed=int(rng.integers(1 << 30)))
@@ -929,7 +981,8 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True):
             al = res["alignment"]
             # the clock and the T1 onset recovered
             e_ppm = abs(al["ppm"] - (20.0 if option == "B" else 0.0))
-            e_on = abs(al["take_onset_T1_sample"] - (T_log["T1"] - n_r0) * (1 + (20e-6 if option == "B" else 0)))
+            t1 = T_log["T1"] if n_t1 is None else n_t1
+            e_on = abs(al["take_onset_T1_sample"] - (t1 - n_r0) * (1 + (20e-6 if option == "B" else 0)))
             passed = passed and e_ppm < 0.05 and e_on < 0.5
             outside = [f"{r.take} {r.feature}" for r in res["rows"] if not r.ok(scale)]
             what = (f"all within {scale:g} of tolerance" if not outside else f"outside {scale:g} of tolerance: {outside}") + \
@@ -987,6 +1040,18 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True):
     r0 = board2.n_base - int(rng.uniform(1.0, 4.0) * FS)
     ok_all &= run("mutant: a missing take (T4 not played)", tr2, "B", d=doc2, expect=lambda f: f.startswith("T4"),
                   mute_=(nb2("T0_on"), nb2("T0_off")), n_r0=r0, cnt=int((nb2("end") + 3 * FS - r0) * (1 + 20e-6)))
+    # RH002: the two features of the 2026-12-22 session found in its log (LAB_B2_BRIEF §3)
+    for label, kw in (("a T6 hold followed by intermediate Raw settings", dict(t6_steps=True)),
+                      ("T7 back to G = 9 after the first clip", dict(t7_back=True))):
+        log(f"selftest: the session with {label} ...")
+        d3, b3, m3, _ = S.session(seed, free_s=free_s, **kw)
+        tr3 = b3.timeline()
+        nb3 = lambda k: S.board_n_at(b3, m3[k])
+        S.patch_clip(d3, b3, tr3, nb3("T1"), nb3("end") + FS)
+        r3 = b3.n_base - int(rng.uniform(1.0, 4.0) * FS)
+        T3_, _, _ = find_takes(R.Timeline.from_log(d3), E)
+        ok_all &= run(f"nominal, option B, {label}", tr3, "B", d=d3, mute_=(nb3("T0_on"), nb3("T0_off")), n_r0=r3,
+                      cnt=int((nb3("end") + 3 * FS - r3) * (1 + 20e-6)), n_t1=T3_.get("T1"))
     log(f"selftest: {'PASS' if ok_all else 'FAIL'} ({time.time() - t0:.0f} s)")
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
