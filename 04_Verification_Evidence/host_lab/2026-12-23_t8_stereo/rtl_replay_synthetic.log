@@ -1,0 +1,14 @@
+cosim_gui_replay stereo_log: the step log of wpms_ctl.py through wpms_system (switch + ISSP bridge + synthesizer), deterministic controller — evidence class RTL-SIM; NMAX 1008 (50 MHz budget)
+  log: 3518 steps; 69 writes, 3459 reads (20 of them added checks), 10 APPLY, 569 pauses > 50.0 ms as sound; session started at the test origin: True (Test origin pressed first)
+  switch: 3639 transactions (3597 port 0, 42 port 3; 0 refused), 1175 apply steps, 1176 strobes: answers equal to switch_model's: 3639/3639
+  inbox port: 113 writes presented (clock, address, data) equal to the model's: True; hand-overs 11
+  apply step: 2..2 clocks after inbox_taken rose; its write lands 25 clocks or more before the next strobe
+  host path: 69 writes, 3459 reads, 0 KEY[0] presses -> 3597 port-0 transactions, all as commanded; probe answers equal: True
+  ROM (port 3): 2 complete plays of its 21 writes (resets 1, KEY[1] 0, TEST_ORIGIN 1); refused: 0
+  sound: 1526 bundles in closed sweeps and 1176 output samples compared with sweep_sim.Reference -> l1_model (customer's oracle): True / 1176 of 1176 samples equal
+  takes with items: 11; heard (a block of the take plays in the next sweep, or the sweep word changes): 8
+  GO -> first sweep playing it: 1637 .. 2047 clocks = 1.5715 .. 1.9651 periods, from strobe 2 .. 2 after the GO, over 11 GOs (Ch.5 §5.4.3: <= 2)
+  hand-overs presented at strobe offsets (clocks, -3..+3 seen): []
+  strobe interval 1041..1042 clocks; SWEEP_CLOCKS_MAX 1028 (T_min 1041); overrun 0
+  host writes refused by the RTL: 0 (0 expected); go-now GOs in the log 9, accepted by the RTL 9; APPLY steps with APPLIED_SEQ = GO_SEQ after the bound: 10/10
+cosim_gui_replay stereo_log: PASS (123 s)

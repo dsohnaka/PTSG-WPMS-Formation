@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "name": "T8-1 center",
+ "note": "T8, step 1. One block (block 2) to L and R: N = 240 at 1/4 Hz around 400 Hz, chirp 0, G = 9. Exactly mono. Then set its chirp to 2000 by hand. Blocks 0 and 1 leave the sweep and are frozen.",
+ "nmax": 1008,
+ "master": {
+  "mg_target": 0,
+  "mg_rate": 13933,
+  "g_ctrl": 25
+ },
+ "sweep": [
+  2
+ ],
+ "blocks": [
+  {
+   "b": 2,
+   "knobs": {
+    "chirp": 0.0,
+    "ph0": 0.0,
+    "phd1": 0.0,
+    "phd2": 0.0,
+    "phase_preset": "Zero",
+    "win_mode": "gauss",
+    "win_pos": 0.5,
+    "win_peak_db": 0.0,
+    "win_start_db": 0.0,
+    "win_slope_db": 0.0,
+    "win_curv_db": 0.0,
+    "f": 400.0,
+    "df": 0.25,
+    "level": 0.0,
+    "glide": 60.0,
+    "gamma": 0.0001,
+    "N": 240,
+    "route": 3
+   },
+   "slots": [
+    240,
+    0,
+    0,
+    578485,
+    -309816,
+    13933,
+    0,
+    0,
+    0,
+    0,
+    33118224,
+    22370,
+    0,
+    0,
+    0,
+    -2178394
+   ],
+   "rtout": 3
+  }
+ ]
+}

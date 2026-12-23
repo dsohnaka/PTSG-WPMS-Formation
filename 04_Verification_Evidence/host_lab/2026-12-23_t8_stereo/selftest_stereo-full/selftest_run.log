@@ -1,0 +1,17 @@
+selftest: the session with T8's stereo part ...
+nominal, option B, whole session with the stereo part: option B, 498.4 s synthesized in 31 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 90 anchors, 63 kept, rms 0.17 samples, +20.01 ppm
+  fine 1: 78 anchors, 78 kept, residual rms 0.058 samples; correction -0.130 + -0.0045 ppm
+  fine 2: 78 anchors, 78 kept, residual rms 0.037 samples; correction +0.021 + -0.0026 ppm
+  fine 3: 78 anchors, 78 kept, residual rms 0.036 samples; correction +0.004 + -0.0005 ppm
+  alignment: T1 onset at recorder sample 1034126.68, clock +20.000 ppm, gain -3.10 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0004 ppm, T1 onset error 0.000 samples (94 s)
+nominal, option A, whole session with the stereo part (E-BIT): option A, 498.4 s synthesized in 31 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 92 anchors, 70 kept, rms 0.02 samples, -0.00 ppm
+  fine 1: 89 anchors, 89 kept, residual rms 0.031 samples; correction -0.000 + +0.0002 ppm
+  alignment: T1 onset at recorder sample 1034106.00, clock +0.000 ppm, gain -0.00 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0000 ppm, T1 onset error 0.000 samples (74 s)
+selftest: PASS (400 s)
+exit 0
