@@ -1,0 +1,11 @@
+(1) the level (dBFS, left) of 0.25 s at T1 + 915.5 s:
+    render_exact                           -25.36
+    render_float from T1 + 880.0 s        -240.00   patched copy   -25.36   (patched - exact: max 0.5 LSB)
+    render_float from T1 + 914.0 s        -240.00   patched copy   -25.36   (patched - exact: max 0.5 LSB)
+    render_float from T1 + 914.2 s         -27.06   patched copy   -25.36   (patched - exact: max 0.5 LSB)
+(2) segments of the session that start with MG below -2^30 (-96 dB) and rise inside them (MG every 1 ms):
+    T1 +  914.155 ... 1058.819 s: MG -2146348668 at the start, up to 0, blocks [0]
+    1 segment(s)
+(3) T8 envelope correlation (the committed model: gain -14.72 dB, floor -77.6 dBFS):
+    render_float (committed)   left 0.9507, right 0.9507 (tolerance >= 0.95)
+    patched copy               left 0.9985, right 0.9986 (tolerance >= 0.95)

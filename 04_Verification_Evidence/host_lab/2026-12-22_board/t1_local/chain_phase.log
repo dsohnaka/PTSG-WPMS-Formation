@@ -1,0 +1,15 @@
+phase (deg) and gain (dB) of the recording against the replay, by band:
+  T1              998.0 Hz at    0.1 s: phase   -76.68 deg = +0.2134 ms, gain -12.60 dB
+  T2 130.8        130.8 Hz at   73.1 s: phase    -3.07 deg = +0.0652 ms, gain -12.63 dB
+  T2 261.6        261.6 Hz at   73.1 s: phase   -10.10 deg = +0.1072 ms, gain -12.62 dB
+  T2 329.6        329.6 Hz at   73.1 s: phase   -13.63 deg = +0.1149 ms, gain -12.62 dB
+  T2 392.0        392.0 Hz at   73.1 s: phase   -16.63 deg = +0.1178 ms, gain -12.61 dB
+  T2 523.3        523.2 Hz at   73.1 s: phase   -22.67 deg = +0.1204 ms, gain -12.62 dB
+  T2 659.3        659.2 Hz at   73.1 s: phase   -28.87 deg = +0.1217 ms, gain -12.62 dB
+  T2 784.0        784.0 Hz at   73.1 s: phase   -34.47 deg = +0.1221 ms, gain -12.61 dB
+  T2 1046.5      1046.5 Hz at   73.1 s: phase   -46.17 deg = +0.1226 ms, gain -12.62 dB
+  T3              400.0 Hz at  145.2 s: phase    -7.32 deg = +0.0508 ms, gain -12.63 dB
+  T4 A            220.0 Hz at  226.7 s: phase    -0.86 deg = +0.0108 ms, gain -12.62 dB
+  T4 B            880.0 Hz at  226.7 s: phase    -5.56 deg = +0.0175 ms, gain -12.71 dB
+  T7 130.8        130.8 Hz at  544.6 s: phase    +3.57 deg = -0.0759 ms, gain -12.65 dB
+  T7 1046.5      1046.5 Hz at  544.6 s: phase    +6.05 deg = -0.0160 ms, gain -12.61 dB

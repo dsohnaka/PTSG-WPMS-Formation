@@ -1,0 +1,29 @@
+local lag of the recording against the replay (samples), 0.25 s windows, full band:
+  T1 -0.50 s: lag -200.000, rho 0.0000, sign +1
+  T1 +0.00 s: lag  +10.058, rho 0.9999, sign +1
+  T1 +0.10 s: lag -182.268, rho 0.9989, sign +1
+  T1 +0.25 s: lag  -85.835, rho 0.9991, sign +1
+  T1 +0.50 s: lag +106.798, rho 0.9985, sign +1
+  T1 +1.00 s: lag  +10.955, rho 0.9972, sign +1
+  T1 +2.00 s: lag  +58.697, rho 0.9896, sign +1
+  T1 +3.00 s: lag -158.839, rho 0.9772, sign -1
+  T1 +5.00 s: lag  +55.831, rho 0.9462, sign +1
+  T1 +8.00 s: lag  +10.229, rho 0.8871, sign +1
+  T1 +11.00 s: lag -159.945, rho 0.8151, sign -1
+phase of rec x conj(replay), band 995.5-1000.4 Hz:
+  T1 +0.00 s: arg   -75.06 deg, |zx|  -30.7, |zp|  -18.1 dBFS
+  T1 +0.05 s: arg   -75.29 deg, |zx|  -28.3, |zp|  -15.7 dBFS
+  T1 +0.10 s: arg   -75.49 deg, |zx|  -28.1, |zp|  -15.4 dBFS
+  T1 +0.20 s: arg   -75.84 deg, |zx|  -35.0, |zp|  -22.4 dBFS
+  T1 +0.30 s: arg   -76.56 deg, |zx|  -40.1, |zp|  -27.5 dBFS
+  T1 +0.50 s: arg   -73.62 deg, |zx|  -58.5, |zp|  -45.6 dBFS
+  T1 +0.75 s: arg   -72.96 deg, |zx|  -61.2, |zp|  -48.3 dBFS
+  T1 +1.00 s: arg   -81.06 deg, |zx|  -66.2, |zp|  -53.9 dBFS
+  T1 +1.50 s: arg   -80.21 deg, |zx|  -60.9, |zp|  -48.4 dBFS
+  T1 +2.00 s: arg   -81.22 deg, |zx|  -64.8, |zp|  -52.2 dBFS
+  T1 +3.00 s: arg   -72.46 deg, |zx|  -63.2, |zp|  -50.6 dBFS
+  T1 +4.00 s: arg   -63.85 deg, |zx|  -63.2, |zp|  -50.7 dBFS
+  T1 +6.00 s: arg   -61.22 deg, |zx|  -63.9, |zp|  -51.3 dBFS
+  T1 +8.00 s: arg   -75.98 deg, |zx|  -65.1, |zp|  -52.6 dBFS
+  T1 +10.00 s: arg   -71.68 deg, |zx|  -66.9, |zp|  -54.4 dBFS
+  T1 +12.00 s: arg   -57.31 deg, |zx|  -69.5, |zp|  -56.3 dBFS
