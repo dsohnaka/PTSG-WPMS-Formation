@@ -39,16 +39,31 @@
 #      with F the floor of T0; normalized (Pearson) correlation. T2, T5 and T8
 #      on both channels, each with its own gain and floor; T1 gives the right
 #      channel's gain and delay against the left (L = R there) (RH002).
+#      T8, the stereo part (LAB_B2_ADDENDUM_T8_STEREO_2026-12-22; RH003): found in
+#         the log (sweep [0, 1] with blocks 0 on L and 1 on R at the same chirp,
+#         "step 4"; then block 1's OMD2, "step 5"), every pass of it; not in the
+#         log = "not played", no verdict. The zero-lag correlation of L and R,
+#         rho(t) = sum LR / sqrt(sum L^2 sum R^2), in 0.2 s windows every 0.1 s
+#         from step 4 to 20 s after step 5, recording against replay; L = R in the
+#         replay up to step 5 (E1); |rho| <= 0.1 in 2 s windows from 2 s after it
+#         (E3); each channel's envelope after step 5 against its own replay (rho
+#         does not change when L and R are exchanged; the envelopes do). Before
+#         it, T1's right/left gain and delay are taken out and the 250 Hz comb,
+#         where T0 shows its lines, is notched from both channels, and from the
+#         replay alike.
+#      --takes T1,T8: a session of only some takes (a separate take).
 #   5. --selftest: synthetic recordings of a scripted session
 #      (lab_session_sim.py): +20 ppm, a random offset, the 250 Hz comb at
 #      -57 dBFS, white noise at -80 dBFS (option B), and an option A capture.
 #      Every feature within a tenth of its tolerance; five mutants caught
 #      (tau +50 ms, crest +2 dB, centroid +5 %, period +10 ms, a missing take);
 #      two sessions more (RH002): a T6 hold followed by intermediate Raw settings,
-#      and T7 returning to G = 9 after the first clip.
+#      and T7 returning to G = 9 after the first clip; the stereo part (RH003):
+#      whole sessions in options A and B, a session of T1 and T8 only, the same
+#      through a chain like the board session's, and four mutants.
 #
-#   python3 analyze_lab_recording.py LOG.json REC.wav [--option A|B] [--expected E.json] [--out DIR]
-#   python3 analyze_lab_recording.py --selftest [--out DIR]
+#   python3 analyze_lab_recording.py LOG.json REC.wav [--option A|B] [--expected E.json] [--takes T1,T8] [--out DIR]
+#   python3 analyze_lab_recording.py --selftest [--cases all|base|stereo] [--out DIR]
 # License: MIT (Layer 3 tooling; not part of the WPMS design).
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
@@ -59,6 +74,13 @@
 #                                          right channel too, and T1's right/left gain and delay. Self-test: two
 #                                          cases more (an intermediate setting after a hold; G back to 9 after a
 #                                          clip). No tolerance and no expected value changed.
+# 003 2026-12-23       Claude Code   Add : the stereo part of T8 (LAB_B2_ADDENDUM_T8_STEREO_2026-12-22 §3), before
+#                                          its recording; --takes for a session of some takes only; self-test: the
+#                                          stereo cases, --cases. The alignment repeats until it
+#                                          has converged (was: two passes, enough for every session so far); with
+#                                          --takes, an anchor counts by the sharpness of its lag and the fit starts
+#                                          from the anchors that agree on a line; T1's
+#                                          right-left delay within half a period of its tone. No older tolerance or expected value changed.
 # ============================================================================
 import argparse, copy, glob, json, math, os, sys, time, wave
 
@@ -75,6 +97,16 @@ FRAME = 480                              # 10 ms
 PRESETS = os.path.join(HERE, "presets")
 KEYS = [i for i in range(16) if i not in (R.S_PH0, R.S_PHD1, R.S_PHD2, 13, 14)]   # the slots that stay put
 A_CLIP, A_REJECT0 = 0x016, 0x030
+ALL_TAKES = ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8")
+# the stereo part of T8 (addendum §2, §3.3, §3.5)
+ST_W, ST_HOP, ST_TAIL = FS // 5, FS // 10, 20 * FS        # 0.2 s windows, 0.1 s hop, to 20 s after step 5
+ST_FLOOR_DB = -50.0                                       # windows with a quieter replay are skipped
+ST_TOL = {"B": 0.15, "A": 0.02}                           # largest |rho_rec - rho_replay|
+# Which channel is which, by the envelopes from step 5. Filed before the recording (tolerance_study.log in
+# 04_Verification_Evidence/host_lab/2026-12-23_t8_stereo/): a chain cut at 20 kHz gives 0.930 or more, channels
+# exchanged 0.08 or less, a +18 LSB chirp 0.49 or less. T8's own envelope rows keep the plan's tolerance.
+ST_ENV = {"B": 0.7, "A": 0.99}
+ST_E3 = 0.1                                               # |rho| in 2 s windows, from 2 s after step 5
 
 
 # ============================================================================
@@ -180,6 +212,21 @@ def robust_line(x, y, w=None, iters=8, floor=0.5):
     return a - b * x0, b, keep, float(np.sqrt(np.mean(res[keep] ** 2)))
 
 
+def consensus(x, y, w, tol=2.0, ppm=300.0):
+    """The points on the line through two of them (slope 1 +- ppm) that has the most weight within +-tol: the
+    start of the fit where many anchors may be false (few anchors, a changed recording). A mask."""
+    best, mask = -1.0, np.ones(len(x), bool)
+    for i in range(len(x)):
+        for j in range(i + 1, len(x)):
+            b = (y[j] - y[i]) / (x[j] - x[i])
+            if abs(b - 1) > ppm * 1e-6:
+                continue
+            m = np.abs(y - y[i] - b * (x - x[i])) <= tol
+            if float(np.sum(w[m])) > best:
+                best, mask = float(np.sum(w[m])), m
+    return mask
+
+
 def peak_refine(env, k_guess, search, half):
     """The peak of env near k_guess (+- search samples), refined by a parabola on log(env) (+- half)."""
     lo, hi = max(int(k_guess - search), half), min(int(k_guess + search), len(env) - half - 1)
@@ -223,8 +270,9 @@ def _match(play, st, sig):
     return all(st[b] is not None and all(st[b][i] == sig["slots"][b][i] for i in KEYS) for b in sig["sweep"])
 
 
-def find_takes(tl, E):
-    """Take starts (board sweeps) from the landings, in the session sheet's order; missing ones listed."""
+def find_takes(tl, E, takes=ALL_TAKES):
+    """Take starts (board sweeps) from the landings, in the session sheet's order; missing ones listed.
+    takes: the takes the session has (RH003); the others are not looked for."""
     S = _states(tl)
     sig2 = preset_sig(load_preset("lab_t2_scale_g9"))
     sig3 = preset_sig(load_preset("lab_t3_single"))
@@ -250,6 +298,8 @@ def find_takes(tl, E):
         return None
 
     def take(name, sig, frm):
+        if name not in takes:
+            return frm - 1                    # the caller's next search starts where this one would have
         k = first(lambda L, play, st: _match(play, st, sig), frm)
         if k is None:
             missing.append(name)
@@ -279,7 +329,9 @@ def find_takes(tl, E):
             T[f"T6_{h}"] = S[k][0].n
             pos = k
     pos = take("T7", sig2, pos + 1)
-    if "T7" in T:
+    if "T8" not in takes:
+        pass
+    elif "T7" in T or "T7" not in takes:
         k = next((j for j in range(pos + 1, len(S))), None)
         if k is None:
             missing.append("T8")
@@ -288,6 +340,58 @@ def find_takes(tl, E):
     else:
         missing.append("T8")
     return T, missing, S
+
+
+def find_stereo(tl):
+    """The passes of T8's stereo part (addendum §1): [dict(n4, n5, n_next, lsb, n1)] in board sweeps. n4: the
+    sweep word becomes [0, 1] with block 0 on L only, block 1 on R only, all their slots equal (step 4); n5: the
+    next landing that changes block 1's OMD2, by lsb (step 5; None if there is none before the sweep changes);
+    n1: block 2 alone on both channels before it (step 1; None if absent); n_next: the next landing on block
+    0, 1 or the sweep after n5."""
+    st, rt, play, S = [None] * 8, [3] * 8, [], []
+    for L in tl.landings:
+        st, rt, play = R.Timeline._land(L, st, rt, play)
+        S.append((L, list(play), [None if x is None else list(x) for x in st], list(rt)))
+    out, was = [], False
+    for i, (L, play, st, rt) in enumerate(S):
+        now = play == [0, 1] and rt[0] == 1 and rt[1] == 2 and st[0] is not None and st[0] == st[1]
+        if now and not was and L.sweep is not None:
+            d = dict(n4=L.n, n5=None, n_next=None, lsb=None, n1=None)
+            for L0, p0, _, r0 in reversed(S[:i]):
+                if p0 != [2] or r0[2] != 3:
+                    break
+                d["n1"] = L0.n
+            for L2, p2, s2, _ in S[i + 1:]:
+                touched = L2.sweep is not None or 0 in L2.blocks or 1 in L2.blocks
+                if d["n5"] is None:
+                    if p2 != [0, 1]:
+                        break
+                    if 1 in L2.blocks and s2[1][R.S_OMD2] != st[1][R.S_OMD2]:
+                        d["n5"], d["lsb"] = L2.n, R.s32(s2[1][R.S_OMD2] - st[1][R.S_OMD2])
+                elif touched:
+                    d["n_next"] = L2.n
+                    break
+            out.append(d)
+        was = now
+    return out
+
+
+def rho0(x, y):
+    """The zero-lag correlation of two windows."""
+    e = float(np.dot(x, x)) * float(np.dot(y, y))
+    return float(np.dot(x, y)) / math.sqrt(e) if e > 0 else 0.0
+
+
+def notch_shift(x, lines_hz, delay=0.0, half=1.5):
+    """x without its bins within +-half Hz of lines_hz, advanced by `delay` samples."""
+    N = good_size(len(x))
+    Z = np.fft.rfft(np.asarray(x, float), N)
+    f = np.arange(len(Z)) * FS / N
+    for f0 in lines_hz:
+        Z[np.abs(f - f0) <= half] = 0
+    if delay:
+        Z *= np.exp(2j * np.pi * f * delay / FS)
+    return np.fft.irfft(Z, N)[:len(x)]
 
 
 def log_reads(doc, fit, addr):
@@ -344,7 +448,7 @@ class Row:
     def err(self):
         if self.measured is None or self.expected is None:
             return None
-        if self.kind == "abs":
+        if self.kind in ("abs", "bound"):
             return abs(self.measured - self.expected)
         if self.kind == "rel%":
             return abs(self.measured / self.expected - 1) * 100
@@ -364,6 +468,8 @@ class Row:
             return e <= (1 - self.tol) * scale
         if self.kind == "exact":
             return e == 0
+        if self.kind == "bound":             # a bound on the signal itself: the replay is not at 0 either
+            return e <= self.tol
         return e <= self.tol * scale
 
     def as_dict(self, scale=1.0):
@@ -371,7 +477,8 @@ class Row:
                     tol=self.tol, kind=self.kind, unit=self.unit, err=self.err(), ok=self.ok(scale), note=self.note)
 
 
-def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DIP_DEFAULT):
+def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DIP_DEFAULT,
+            takes=ALL_TAKES):
     """XL, XR: the recording (int arrays, full scale 2^(bits-1)). Returns the result dict."""
     t_start = time.time()
     E = E or XP.compute()[0]
@@ -385,7 +492,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         notes.append("timeline: " + "; ".join(tl.problems[:5]))
     X = XL.astype(float) / 2 ** (bits - 1)
     Xr = XR.astype(float) / 2 ** (bits - 1)
-    T, missing, _ = find_takes(tl, E)
+    T, missing, _ = find_takes(tl, E, takes)
     for m in missing:
         rows.append(Row(m.split()[0], f"{m}: found in the log", "present", "missing", kind="exact"))
     n_end = int(fit[0] * doc["t_us"][-1] + fit[1])
@@ -403,6 +510,11 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
     lags = np.where(np.arange(N) < N // 2, np.arange(N), np.arange(N) - N)
     ok_l = (lags > -len(eP)) & (lags < len(eX))
     l0 = int(lags[ok_l][np.argmax(c[ok_l])])
+    # an anchor's lag is as sharp as its band is wide. In a session of some takes only, T1's anchor (a 1 kHz tone,
+    # pulled up to 2 samples by a comb line at 1000 Hz) stands alone, far from the others, and would tilt the
+    # line: there each anchor counts by its mean square slope (RH003). A whole session is fitted as before.
+    partial = set(takes) != set(ALL_TAKES)
+    sharp = (lambda x: float(np.mean(np.diff(x) ** 2) / np.mean(x * x))) if partial else (lambda x: 1.0)
     W, step, S1 = FS // 2, int(2.5 * FS), 1400
     pts = []
     for k0 in range(0, len(P1L) - W, step):
@@ -414,17 +526,20 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
             continue
         lag, rho, sgn = xcorr_lag(X[m0 - S1:m0 + W + S1], tm, S1)
         if rho > 0.3:
-            pts.append((n_a + k0, m0 + lag, rho, sgn))
+            pts.append((n_a + k0, m0 + lag, rho * sharp(tm), sgn))
     if len(pts) < 5:
         raise RuntimeError(f"alignment: only {len(pts)} anchors")
     pts = np.array(pts)
     pol = 1.0 if np.sum(pts[:, 2] * pts[:, 3]) >= 0 else -1.0
+    if partial:
+        pts = pts[consensus(pts[:, 0], pts[:, 1], pts[:, 2])]
     a, b, keep, rms1 = robust_line(pts[:, 0], pts[:, 1], pts[:, 2], floor=2.0)
     log(f"  coarse: {len(pts)} anchors, {keep.sum()} kept, rms {rms1:.2f} samples, {(b - 1) * 1e6:+.2f} ppm")
     X *= pol
     Xr *= pol
-    # pass 2..3: the replay at the recorder's instants; residual lags at the anchors
-    for it in range(2):
+    # then the replay at the recorder's instants; residual lags at the anchors, until the correction is
+    # nothing (a long session needs two passes; one of T1 and T8 only has few anchors and needs more: RH003)
+    for it in range(8):
         P2, P2R = R.render_float(tl, (0 - a) / b, 1.0 / b, len(X), dtype=np.float32)
         S2 = 24
         q = []
@@ -434,7 +549,9 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
                 continue
             lag, rho, sgn = xcorr_lag(X[k0 - S2:k0 + W + S2], tm, S2)
             if rho > 0.5 and sgn > 0:
-                q.append((k0, lag, rho))
+                q.append((k0, lag, rho * sharp(tm)))
+        if len(q) < 3:
+            raise RuntimeError(f"alignment: only {len(q)} anchors match the replay of the log (pass {it + 1})")
         q = np.array(q)
         da, db_, keep2, rms2 = robust_line(q[:, 0], q[:, 1], q[:, 2], floor=0.3)
         # m = a + b n + da + db m  ->  m (1 - db) = a + da + b n
@@ -443,6 +560,8 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
             f"correction {da:+.3f} + {db_ * 1e6:+.4f} ppm")
         if abs(da) < 0.05 and abs(db_) * len(X) < 0.05:
             break
+    else:
+        notes.append(f"alignment: not converged, last correction {da:+.3f} samples {db_ * 1e6:+.4f} ppm")
     if option == "A":
         if abs(b - 1) > 1e-6:
             notes.append(f"option A: the capture's clock is {(b - 1) * 1e6:+.3f} ppm from the board's (expected 0)")
@@ -471,6 +590,8 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
 
     # ---- T0: the floor ---------------------------------------------------------------------------------
     m_T1 = int(m_of(n_T1))
+    cal = dict(delay=0.0, gain=1.0, measured=False)        # right against left, from T1 (RH003)
+    f_comb = []                                            # the 250 Hz comb's lines, where T0 shows them
     e0 = frames_rms(X[:max(m_T1 - FS // 2, 0)])
     floor_pow, floor_pow_r, comb = 0.0, 0.0, []
     T0 = {}
@@ -485,6 +606,8 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         T0 = dict(start_s=f0 / FS, length_s=(f1 - f0) / FS, rms_dbfs=db(math.sqrt(floor_pow)),
                   zero=bool(np.all(XL[f0:f1] == 0) and np.all(XR[f0:f1] == 0)))
         comb = comb_lines(x0, f0)
+        f_comb = sorted({round(c_[0] / 250) * 250.0 for c_ in comb + comb_lines(Xr[f0:f1], f0)
+                         if c_[0] > 125 and abs(c_[0] - round(c_[0] / 250) * 250.0) < 0.5})
         T0["lines"] = [dict(f_hz=round(c_[0], 4), dbfs=round(db(c_[1]), 1)) for c_ in comb[:25]]
         rows.append(Row("T0", "floor RMS (recorder dBFS)", None, T0["rms_dbfs"], kind="info", unit="dBFS",
                         note=f"quietest {T0['length_s']:.1f} s before T1; {len(comb)} lines"))
@@ -590,7 +713,8 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
                         note="shown, not measured in 60 s"))
         # the right channel against the left, where L = R (the test origin routes block 0 to both)
         cm0, cm1 = seg_m(n0 + int(0.5 * FS), n0 + 10 * FS)
-        Sd = 96
+        # T1 is a tone near 998 Hz, its correlation repeats every 48.1 samples: the peak nearest zero is meant
+        Sd = 20                              # (RH003; was 96)
         if cm0 - Sd >= 0 and cm1 + Sd <= len(Xr):
             lag_rl, rho_rl, sg_rl = xcorr_lag(Xr[cm0 - Sd:cm1 + Sd], X[cm0:cm1], Sd)
             pl = P2[cm0:cm1].astype(float)
@@ -600,6 +724,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
             rows.append(Row("T1", "right / left gain (dB)", None, db(abs(gr1)) - db(abs(gl1)), kind="info", unit="dB",
                             note=f"each against the replay over T1's 0.5 ... 10 s; session gains L {db(gain):+.2f}, "
                                  f"R {db(gain_r):+.2f} dB"))
+            cal = dict(delay=lag_rl, gain=abs(gr1) / abs(gl1), measured=True)
             rows.append(Row("T1", "right - left delay (samples)", None, lag_rl, kind="info", unit="samples",
                             note=f"{lag_rl / FS * 1e6:+.2f} us; correlation {rho_rl:.4f}, polarity "
                                  f"{'+' if sg_rl > 0 else '-'}"))
@@ -788,6 +913,70 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         rows.append(Row("T8", "REJECT[0] since connect", 0, None, kind="exact", note="no REJECT0 read in the log"))
     if "T8" in T:
         env_row("T8", "T8 envelope corr", *span["T8"])
+    # the stereo part (RH003)
+    stereo = []
+    passes = [d for d in find_stereo(tl) if "T8" not in T or d["n4"] >= T["T8"]] if "T8" in takes else []
+    if "T8" in takes and not any(d["n5"] for d in passes):
+        rows.append(Row("T8", "stereo part", None, None, kind="info",
+                        note="not played" if not passes else "step 4 played, step 5 not played"))
+    for i, d in enumerate(d for d in passes if d["n5"]):
+        tag = f"stereo {i + 1}" if sum(1 for q in passes if q["n5"]) > 1 else "stereo"
+        n4, n5 = d["n4"], d["n5"]
+        # E1: the replay's channels are the same samples up to step 5, on the board's own grid
+        nE = d["n1"] if d["n1"] is not None else n4
+        bL, bR = R.render_float(tl, nE, 1.0, n5 - nE)
+        n_x = min(n5 - n4, FS // 4)
+        xL, xR, _, _ = R.render_exact(tl, n4, n4 + n_x)
+        rows.append(Row("T8", f"{tag}: E1, replay samples with L != R before step 5", 0,
+                        int(np.sum(bL != bR)) + int(np.sum(xL != xR)), kind="exact",
+                        note=f"{(n5 - nE) / FS:.2f} s from {'step 1' if d['n1'] is not None else 'step 4'}; the first "
+                             f"{n_x / FS:.2f} s of step 4 bit for bit; step 4 at {fmt_s(n4, n_T1)}, step 5 at "
+                             f"{fmt_s(n5, n_T1)} after T1, OMD2 {d['lsb']:+d} LSB"))
+        m0, m1 = seg_m(n4, min(n5 + ST_TAIL, n_end))
+        pad = 4 * FS                                       # the notches ring; keep that outside
+        p0, p1 = max(m0 - pad, 0), min(m1 + pad, len(X))
+        cut = slice(m0 - p0, m1 - p0)
+        sL, qL, qR = (notch_shift(x[p0:p1], f_comb)[cut] for x in (X, P2, P2R))
+        sR = notch_shift(Xr[p0:p1], f_comb, cal["delay"])[cut] / cal["gain"]
+        k5 = int(round(m_of(n5))) - m0
+        if m1 - m0 < k5 + 4 * FS:
+            rows.append(Row("T8", f"{tag}: 4 s recorded after step 5", True, False, kind="exact"))
+            continue
+        curve, skipped = [], 0
+        for k in range(0, m1 - m0 - ST_W + 1, ST_HOP):
+            w = slice(k, k + ST_W)
+            lv = min(db(math.sqrt(float(np.mean(q[w] ** 2)))) for q in (qL, qR))
+            if lv < ST_FLOOR_DB:
+                skipped += 1
+                continue
+            curve.append(((k + ST_W / 2 - k5) / FS / b, rho0(sL[w], sR[w]), rho0(qL[w], qR[w])))
+        dev = [abs(c_[1] - c_[2]) for c_ in curve]
+        j = int(np.argmax(dev)) if dev else 0
+        rows.append(Row("T8", f"{tag}: largest |rho_rec - rho_replay|", 0.0, dev[j] if dev else None, ST_TOL[option],
+                        note=(f"at step 5 {curve[j][0]:+.2f} s; mean {np.mean(dev):.4f}; " if dev else "") +
+                             f"{len(curve)} windows of 0.2 s, {skipped} below {ST_FLOOR_DB:g} dBFS skipped; "
+                             f"{len(f_comb)} comb lines notched; right "
+                             + (f"{db(cal['gain']):+.3f} dB, {cal['delay']:+.3f} samples (T1) taken out"
+                                if cal["measured"] else "not calibrated (no T1)")))
+        # E3: up to the next move
+        k_end = min(m1 - m0, int(m_of(d["n_next"])) - m0 if d["n_next"] is not None else m1 - m0)
+        ks = range(k5 + 2 * FS, k_end - 2 * FS + 1, FS // 2)
+        for name, x, y in (("recording", sL, sR), ("replay", qL, qR)):
+            v = [abs(rho0(x[k:k + 2 * FS], y[k:k + 2 * FS])) for k in ks]
+            rows.append(Row("T8", f"{tag}: E3, largest |rho| in 2 s windows, {name}", 0.0 if v else None,
+                            max(v) if v else None, ST_E3, "bound" if v else "info",
+                            note=f"{len(v)} windows, from 2 s after step 5" if v else
+                                 "not judged: the next move came less than 4 s after step 5"))
+        # which channel is which: rho is the same with L and R exchanged
+        for name, x, y in (("left", sL, qL), ("right", sR, qR)):
+            r_ = float(np.corrcoef(frames_rms(x[k5:]), frames_rms(y[k5:]))[0, 1])
+            rows.append(Row("T8", f"{tag}: {name} envelope from step 5", 1.0, r_, ST_ENV[option], "min",
+                            note=f"{(len(x) - k5) / FS:.1f} s, 10 ms RMS"))
+        stereo.append(dict(step1=None if d["n1"] is None else (d["n1"] - n_T1) / FS, step4=(n4 - n_T1) / FS,
+                           step5=(n5 - n_T1) / FS, lsb=d["lsb"], skipped=skipped, tol=ST_TOL[option],
+                           next_move=None if d["n_next"] is None else (d["n_next"] - n5) / FS,
+                           t=[c_[0] for c_ in curve], rho_rec=[c_[1] for c_ in curve],
+                           rho_replay=[c_[2] for c_ in curve]))
 
     # ---- E-BIT (option A) ------------------------------------------------------------------------------
     if option == "A":
@@ -814,7 +1003,7 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
 
     verdict = all(r.ok() for r in rows)
     return dict(option=option, verdict="PASS" if verdict else "FAIL", rows=rows, takes=T, missing=missing,
-                alignment=align, T0=T0, notes=notes, timeline=dict(info=tl.info, problems=tl.problems),
+                alignment=align, T0=T0, stereo=stereo, notes=notes, timeline=dict(info=tl.info, problems=tl.problems),
                 seconds=time.time() - t_start)
 
 
@@ -911,6 +1100,8 @@ def report_md(res, title, scale=1.0):
                                          f"±{r.tol * scale:.4g}{' %' if r.kind == 'rel%' else ''}")
         if r.kind == "exact":
             tol = "exact"
+        if r.kind == "bound":
+            tol = f"≤ {r.tol:g}"
         if r.kind == "info":
             tol = "recorded"
         e = r.err()
@@ -946,35 +1137,27 @@ def _mutate(tl, n0, n1, fn):
                       mg_rate0=tl.mg_rate0, g_ctrl0=tl.g_ctrl0)
 
 
-def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True):
+def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True, cases="all"):
     import lab_session_sim as S
     log = (lambda *a: print(*a, flush=True)) if verbose else (lambda *a: None)
     E = XP.compute()[0]
     rng = np.random.default_rng(seed)
     t0 = time.time()
-    log("selftest: the scripted session (virtual board) ...")
-    doc, board, marks, _ = S.session(seed, free_s=free_s)
-    log(f"  session: {len(doc['steps'])} steps, {(marks['end']):.1f} s, {time.time() - t0:.0f} s")
-    nb = lambda k: S.board_n_at(board, marks[k])
-    truth = board.timeline()
-    n_rec0 = board.n_base - int(rng.uniform(1.0, 4.0) * FS)
-    count = int((nb("end") + 3 * FS - n_rec0) * (1 + 20e-6))
-    S.patch_clip(doc, board, truth, nb("T1"), nb("end") + FS)
-    mute = (nb("T0_on"), nb("T0_off"))
     ebit = []
-    tl_log = R.Timeline.from_log(doc)
-    T_log, _, _ = find_takes(tl_log, E)
-    for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"):
-        if k in T_log:
-            ebit.append((T_log[k] + 2 * FS, T_log[k] + 2 * FS + FS // 4))
+    T_log = {}
     results, ok_all = [], True
 
-    def run(name, tl_truth, option, d=doc, expect=None, scale=0.1, mute_=mute, n_r0=n_rec0, cnt=count, n_t1=None):
+    def run(name, tl_truth, option, d=None, expect=None, scale=0.1, mute_=None, n_r0=None, cnt=None, n_t1=None,
+            takes=ALL_TAKES, chain=None, post=None, must=None):
         t1 = time.time()
-        XL, XR = S.synthesize(tl_truth, n_r0, cnt, ppm=20.0, mute=mute_, option=option,
+        if n_r0 is None:                     # the base session
+            d, mute_, n_r0, cnt = doc, mute, n_rec0, count
+        XL, XR = S.synthesize(tl_truth, n_r0, cnt, ppm=20.0, mute=mute_, option=option, chain=chain,
                               exact_windows=ebit if option == "A" else (), seed=int(rng.integers(1 << 30)))
+        if post:
+            XL, XR = post(XL, XR)
         log(f"{name}: option {option}, {cnt / FS:.1f} s synthesized in {time.time() - t1:.0f} s")
-        res = analyze(d, XL, XR, option=option, E=E, verbose=verbose)
+        res = analyze(d, XL, XR, option=option, E=E, verbose=verbose, takes=takes)
         del XL, XR
         if expect is None:
             passed = all(r.ok(scale) for r in res["rows"])
@@ -989,7 +1172,7 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True):
                 f"; clock error {e_ppm:.4f} ppm, T1 onset error {e_on:.3f} samples"
         else:
             failing = [f"{r.take} {r.feature}" for r in res["rows"] if not r.ok()]
-            hit = [f for f in failing if expect(f)]
+            hit = [f for f in failing if expect(f) and (must is None or must(f))]
             other = [f for f in failing if not expect(f)]
             passed = res["verdict"] == "FAIL" and bool(hit) and not other
             what = f"caught by: {hit}" + (f"; also failing: {other}" if other else "")
@@ -999,59 +1182,128 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True):
                             json=res_json(res, scale if expect is None else 1.0)))
         return passed
 
-    ok_all &= run("nominal, option B (+20 ppm, offset, comb -57 dBFS, noise -80 dBFS)", truth, "B")
-    ok_all &= run("nominal, option A (the board's PCM, E-BIT)", truth, "A")
-    # mutants on the truth (the log stays the nominal one)
-    s4 = XP.st_of(E["takes"]["T4"]["slots_b"])
-    d50 = int(round(0.050 * FS * s4[R.S_OMD1]))
-    mt = _mutate(truth, nb("T4"), nb("T5"), lambda b, v: (v.__setitem__(R.S_PHD1, R.s32(v[R.S_PHD1] - d50)) or v)
-                 if b == 2 else v)
-    ok_all &= run("mutant: tau_B +50 ms", mt, "B", expect=lambda f: f.startswith("T4"))
-    sch = XP.st_of(E["takes"]["T3"]["slots_schroeder"])
-    c1 = E["takes"]["T3"]["schroeder"]["crest_db"]
-    alpha = 1.0
-    for al_ in np.arange(0.98, 0.3, -0.02):
-        s_ = list(sch)
-        s_[R.S_PHD1], s_[R.S_PHD2] = R.s32(int(round(al_ * sch[R.S_PHD1]))), R.s32(int(round(al_ * sch[R.S_PHD2])))
-        pk, rms = XP.crest_rms(s_, XP.T3_G)
-        if pk - rms - c1 >= 2.0:
-            alpha = float(al_)
-            break
-    log(f"  crest mutant: Schroeder PHD1, PHD2 x {alpha:.2f} -> crest {pk - rms:.2f} dB (nominal {c1:.2f})")
-    mt = _mutate(truth, nb("T3_seed"), nb("T4"), lambda b, v: (
-        v.__setitem__(R.S_PHD1, R.s32(int(round(alpha * v[R.S_PHD1])))) or
-        v.__setitem__(R.S_PHD2, R.s32(int(round(alpha * v[R.S_PHD2])))) or v) if b == 0 else v)
-    ok_all &= run(f"mutant: crest +2 dB (Schroeder phases x {alpha:.2f})", mt, "B",
-                  expect=lambda f: f.startswith("T3 crest factor, Schroeder"))
-    mt = _mutate(truth, nb("T6"), nb("T7"), lambda b, v: (
-        v.__setitem__(R.S_OM0, R.s32(int(round(1.05 * v[R.S_OM0])))) or
-        v.__setitem__(R.S_OMD1, R.s32(int(round(1.05 * v[R.S_OMD1])))) or v) if b == 0 else v)
-    ok_all &= run("mutant: centroid +5 % (T6: OM0, OMD1 x 1.05)", mt, "B", expect=lambda f: f.startswith("T6"))
-    mt = _mutate(truth, nb("T2"), nb("T3"), lambda b, v: (v.__setitem__(R.S_OMD1, v[R.S_OMD1] - 4) or v)
-                 if v[R.S_OMD1] == 5592 else v)
-    dp = (M32 / 5588 - M32 / 5592) / FS * 1e3
-    ok_all &= run(f"mutant: period +{dp:.2f} ms (T2: OMD1 5592 -> 5588)", mt, "B",
-                  expect=lambda f: f.startswith("T2") and "period" in f)
-    log("selftest: the session without T4 ...")
-    doc2, board2, marks2, _ = S.session(seed, skip=("T4",), free_s=free_s)
-    tr2 = board2.timeline()
-    nb2 = lambda k: S.board_n_at(board2, marks2[k])
-    S.patch_clip(doc2, board2, tr2, nb2("T1"), nb2("end") + FS)
-    r0 = board2.n_base - int(rng.uniform(1.0, 4.0) * FS)
-    ok_all &= run("mutant: a missing take (T4 not played)", tr2, "B", d=doc2, expect=lambda f: f.startswith("T4"),
-                  mute_=(nb2("T0_on"), nb2("T0_off")), n_r0=r0, cnt=int((nb2("end") + 3 * FS - r0) * (1 + 20e-6)))
-    # RH002: the two features of the 2026-12-22 session found in its log (LAB_B2_BRIEF §3)
-    for label, kw in (("a T6 hold followed by intermediate Raw settings", dict(t6_steps=True)),
-                      ("T7 back to G = 9 after the first clip", dict(t7_back=True))):
-        log(f"selftest: the session with {label} ...")
-        d3, b3, m3, _ = S.session(seed, free_s=free_s, **kw)
-        tr3 = b3.timeline()
-        nb3 = lambda k: S.board_n_at(b3, m3[k])
-        S.patch_clip(d3, b3, tr3, nb3("T1"), nb3("end") + FS)
-        r3 = b3.n_base - int(rng.uniform(1.0, 4.0) * FS)
-        T3_, _, _ = find_takes(R.Timeline.from_log(d3), E)
-        ok_all &= run(f"nominal, option B, {label}", tr3, "B", d=d3, mute_=(nb3("T0_on"), nb3("T0_off")), n_r0=r3,
-                      cnt=int((nb3("end") + 3 * FS - r3) * (1 + 20e-6)), n_t1=T3_.get("T1"))
+    if cases in ("all", "base"):
+        log("selftest: the scripted session (virtual board) ...")
+        doc, board, marks, _ = S.session(seed, free_s=free_s)
+        log(f"  session: {len(doc['steps'])} steps, {(marks['end']):.1f} s, {time.time() - t0:.0f} s")
+        nb = lambda k: S.board_n_at(board, marks[k])
+        truth = board.timeline()
+        n_rec0 = board.n_base - int(rng.uniform(1.0, 4.0) * FS)
+        count = int((nb("end") + 3 * FS - n_rec0) * (1 + 20e-6))
+        S.patch_clip(doc, board, truth, nb("T1"), nb("end") + FS)
+        mute = (nb("T0_on"), nb("T0_off"))
+        tl_log = R.Timeline.from_log(doc)
+        T_log, _, _ = find_takes(tl_log, E)
+        for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"):
+            if k in T_log:
+                ebit.append((T_log[k] + 2 * FS, T_log[k] + 2 * FS + FS // 4))
+        ok_all &= run("nominal, option B (+20 ppm, offset, comb -57 dBFS, noise -80 dBFS)", truth, "B")
+        ok_all &= run("nominal, option A (the board's PCM, E-BIT)", truth, "A")
+        # mutants on the truth (the log stays the nominal one)
+        s4 = XP.st_of(E["takes"]["T4"]["slots_b"])
+        d50 = int(round(0.050 * FS * s4[R.S_OMD1]))
+        mt = _mutate(truth, nb("T4"), nb("T5"), lambda b, v: (v.__setitem__(R.S_PHD1, R.s32(v[R.S_PHD1] - d50)) or v)
+                     if b == 2 else v)
+        ok_all &= run("mutant: tau_B +50 ms", mt, "B", expect=lambda f: f.startswith("T4"))
+        sch = XP.st_of(E["takes"]["T3"]["slots_schroeder"])
+        c1 = E["takes"]["T3"]["schroeder"]["crest_db"]
+        alpha = 1.0
+        for al_ in np.arange(0.98, 0.3, -0.02):
+            s_ = list(sch)
+            s_[R.S_PHD1], s_[R.S_PHD2] = R.s32(int(round(al_ * sch[R.S_PHD1]))), R.s32(int(round(al_ * sch[R.S_PHD2])))
+            pk, rms = XP.crest_rms(s_, XP.T3_G)
+            if pk - rms - c1 >= 2.0:
+                alpha = float(al_)
+                break
+        log(f"  crest mutant: Schroeder PHD1, PHD2 x {alpha:.2f} -> crest {pk - rms:.2f} dB (nominal {c1:.2f})")
+        mt = _mutate(truth, nb("T3_seed"), nb("T4"), lambda b, v: (
+            v.__setitem__(R.S_PHD1, R.s32(int(round(alpha * v[R.S_PHD1])))) or
+            v.__setitem__(R.S_PHD2, R.s32(int(round(alpha * v[R.S_PHD2])))) or v) if b == 0 else v)
+        ok_all &= run(f"mutant: crest +2 dB (Schroeder phases x {alpha:.2f})", mt, "B",
+                      expect=lambda f: f.startswith("T3 crest factor, Schroeder"))
+        mt = _mutate(truth, nb("T6"), nb("T7"), lambda b, v: (
+            v.__setitem__(R.S_OM0, R.s32(int(round(1.05 * v[R.S_OM0])))) or
+            v.__setitem__(R.S_OMD1, R.s32(int(round(1.05 * v[R.S_OMD1])))) or v) if b == 0 else v)
+        ok_all &= run("mutant: centroid +5 % (T6: OM0, OMD1 x 1.05)", mt, "B", expect=lambda f: f.startswith("T6"))
+        mt = _mutate(truth, nb("T2"), nb("T3"), lambda b, v: (v.__setitem__(R.S_OMD1, v[R.S_OMD1] - 4) or v)
+                     if v[R.S_OMD1] == 5592 else v)
+        dp = (M32 / 5588 - M32 / 5592) / FS * 1e3
+        ok_all &= run(f"mutant: period +{dp:.2f} ms (T2: OMD1 5592 -> 5588)", mt, "B",
+                      expect=lambda f: f.startswith("T2") and "period" in f)
+        log("selftest: the session without T4 ...")
+        doc2, board2, marks2, _ = S.session(seed, skip=("T4",), free_s=free_s)
+        tr2 = board2.timeline()
+        nb2 = lambda k: S.board_n_at(board2, marks2[k])
+        S.patch_clip(doc2, board2, tr2, nb2("T1"), nb2("end") + FS)
+        r0 = board2.n_base - int(rng.uniform(1.0, 4.0) * FS)
+        ok_all &= run("mutant: a missing take (T4 not played)", tr2, "B", d=doc2, expect=lambda f: f.startswith("T4"),
+                      mute_=(nb2("T0_on"), nb2("T0_off")), n_r0=r0, cnt=int((nb2("end") + 3 * FS - r0) * (1 + 20e-6)))
+        # RH002: the two features of the 2026-12-22 session found in its log (LAB_B2_BRIEF §3)
+        for label, kw in (("a T6 hold followed by intermediate Raw settings", dict(t6_steps=True)),
+                          ("T7 back to G = 9 after the first clip", dict(t7_back=True))):
+            log(f"selftest: the session with {label} ...")
+            d3, b3, m3, _ = S.session(seed, free_s=free_s, **kw)
+            tr3 = b3.timeline()
+            nb3 = lambda k: S.board_n_at(b3, m3[k])
+            S.patch_clip(d3, b3, tr3, nb3("T1"), nb3("end") + FS)
+            r3 = b3.n_base - int(rng.uniform(1.0, 4.0) * FS)
+            T3_, _, _ = find_takes(R.Timeline.from_log(d3), E)
+            ok_all &= run(f"nominal, option B, {label}", tr3, "B", d=d3, mute_=(nb3("T0_on"), nb3("T0_off")), n_r0=r3,
+                          cnt=int((nb3("end") + 3 * FS - r3) * (1 + 20e-6)), n_t1=T3_.get("T1"))
+    if cases != "base":
+        log("selftest: the session with T8's stereo part ...")
+
+        def stereo_session(**kw):
+            d, bd, mk, _ = S.session(seed, t8_stereo=True, **kw)
+            tr = bd.timeline()
+            n = lambda k: S.board_n_at(bd, mk[k])
+            S.patch_clip(d, bd, tr, n("T1"), n("end") + FS)
+            r0_ = bd.n_base - int(rng.uniform(1.0, 4.0) * FS)
+            return d, tr, dict(d=d, mute_=(n("T0_on"), n("T0_off")), n_r0=r0_,
+                               cnt=int((n("end") + 3 * FS - r0_) * (1 + 20e-6)))
+
+        if cases in ("all", "stereo", "stereo-full"):
+            d4, tr4, kw4 = stereo_session(free_s=free_s)
+            tl4 = R.Timeline.from_log(d4)
+            T_log, _, _ = find_takes(tl4, E)
+            ebit = [(T_log[k] + 2 * FS, T_log[k] + 2 * FS + FS // 4) for k in ALL_TAKES if k in T_log]
+            ok_all &= run("nominal, option B, whole session with the stereo part", tr4, "B", **kw4)
+            ok_all &= run("nominal, option A, whole session with the stereo part (E-BIT)", tr4, "A", **kw4)
+            del tr4, d4
+        if cases in ("all", "stereo", "stereo-short"):
+            two = ("T1", "T8")
+            d5, tr5, kw5 = stereo_session(free_s=5.0, skip=("T2", "T3", "T4", "T5", "T6", "T7"))
+            kw5["takes"] = two
+            tl5 = R.Timeline.from_log(d5)
+            T_log, _, _ = find_takes(tl5, E, two)
+            st = find_stereo(tl5)[0]
+            m4, m5 = (int(round((st[k] - kw5["n_r0"]) * (1 + 20e-6))) for k in ("n4", "n5"))
+            ok_all &= run("nominal, option B, T1 and T8 only (--takes T1,T8)", tr5, "B", **kw5)
+            ok_all &= run("option B, T1 and T8 only, a chain like the board session's (no comb, -0.7 dB above 3 kHz, "
+                          "nothing above 22 kHz, floor -77.6 dBFS, right -0.046 dB and +0.3 samples)", tr5, "B",
+                          chain=dict(lowpass_hz=22000.0, shelf_db=-0.7, comb_db=None, noise_db=-77.6, right_db=-0.046,
+                                     right_delay=0.3), scale=1.0, **kw5)
+            in_t8 = lambda f: f.startswith("T8")
+            rho = lambda f: "rho_rec" in f
+            ch = lambda f: "envelope from step 5" in f
+
+            def delayed(L, Rr):
+                Rr = Rr.copy()
+                Rr[m4 + 400:] = Rr[m4:-400].copy()
+                Rr[m4:m4 + 400] = 0
+                return L, Rr
+
+            def swapped(L, Rr):
+                return np.concatenate([L[:m5], Rr[m5:]]), np.concatenate([Rr[:m5], L[m5:]])
+
+            mt = _mutate(tr5, st["n5"], st["n5"] + 1, lambda b, v: (
+                v.__setitem__(R.S_OMD2, R.s32(v[R.S_OMD2] + 9)) or v) if b == 1 else v)
+            ok_all &= run("mutant: right chirp +18 LSB instead of +9", mt, "B", expect=in_t8, must=rho, **kw5)
+            ok_all &= run("mutant: right channel 400 samples late from step 4", tr5, "B", expect=in_t8, must=rho,
+                          post=delayed, **kw5)
+            ok_all &= run("mutant: mono recording (right = left)", tr5, "B", expect=in_t8, must=rho,
+                          post=lambda L, Rr: (L, L.copy()), **kw5)
+            ok_all &= run("mutant: L and R exchanged from step 5", tr5, "B", expect=in_t8, must=ch, post=swapped, **kw5)
     log(f"selftest: {'PASS' if ok_all else 'FAIL'} ({time.time() - t0:.0f} s)")
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -1097,19 +1349,25 @@ def main():
     ap.add_argument("--expected", help="expected_<date>.json (default: the newest in host_lab/)")
     ap.add_argument("--out", help="directory for analysis.md / .json (or the self-test's)")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--cases", choices=("all", "base", "stereo", "stereo-full", "stereo-short"), default="all",
+                    help="the self-test's cases (parts may run side by side)")
+    ap.add_argument("--takes", default=",".join(ALL_TAKES), help="the takes the session has, e.g. T1,T8")
     ap.add_argument("--g-dip", type=int, default=R.G_DIP_DEFAULT)
     a = ap.parse_args()
     if a.selftest:
-        sys.exit(0 if selftest(a.out) else 1)
+        sys.exit(0 if selftest(a.out, cases=a.cases) else 1)
     if not (a.log and a.wav):
         ap.error("LOG and WAV are needed (or --selftest)")
+    takes = tuple(x.strip() for x in a.takes.split(","))
+    if set(takes) - set(ALL_TAKES) or "T1" not in takes:
+        ap.error("--takes: T1 and any of T2 ... T8")
     path = a.expected or (sorted(glob.glob(os.path.join(XP.EVID, "expected_*.json"))) or [None])[-1]
     E = json.load(open(path)) if path else XP.compute()[0]
     doc = R.Timeline.load(a.log)
     XL, XR, fs, bits = read_wav(a.wav)
     if fs != FS:
         raise SystemExit(f"{a.wav}: {fs} Hz; the analysis needs 48 kHz")
-    res = analyze(doc, XL, XR, a.option, E, bits=bits, g_dip=a.g_dip)
+    res = analyze(doc, XL, XR, a.option, E, bits=bits, g_dip=a.g_dip, takes=takes)
     md = report_md(res, f"Lab board session: {os.path.basename(a.wav)} against {os.path.basename(a.log)}")
     print(md)
     if a.out:

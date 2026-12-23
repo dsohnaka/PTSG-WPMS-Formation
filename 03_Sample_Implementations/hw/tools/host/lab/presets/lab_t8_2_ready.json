@@ -1,0 +1,100 @@
+{
+ "version": 1,
+ "name": "T8-2 ready",
+ "note": "T8, step 2. Load only while block 2 plays alone (after T8-1). Seeds blocks 0 (L) and 1 (R), chirp 2000, while they are not in the sweep: they stay frozen at their seed, and the sound does not change.",
+ "nmax": 1008,
+ "master": {
+  "mg_target": 0,
+  "mg_rate": 13933,
+  "g_ctrl": 25
+ },
+ "sweep": [
+  2
+ ],
+ "blocks": [
+  {
+   "b": 0,
+   "knobs": {
+    "chirp": 2000.0,
+    "ph0": 0.0,
+    "phd1": 0.0,
+    "phd2": 0.0,
+    "phase_preset": "Zero",
+    "win_mode": "gauss",
+    "win_pos": 0.5,
+    "win_peak_db": 0.0,
+    "win_start_db": 0.0,
+    "win_slope_db": 0.0,
+    "win_curv_db": 0.0,
+    "f": 400.0,
+    "df": 0.25,
+    "level": 0.0,
+    "glide": 60.0,
+    "gamma": 0.0001,
+    "N": 240,
+    "route": 1
+   },
+   "slots": [
+    240,
+    0,
+    0,
+    578485,
+    -309816,
+    13933,
+    0,
+    0,
+    0,
+    0,
+    33118224,
+    22370,
+    178956971,
+    0,
+    0,
+    -2178394
+   ],
+   "rtout": 1
+  },
+  {
+   "b": 1,
+   "knobs": {
+    "chirp": 2000.0,
+    "ph0": 0.0,
+    "phd1": 0.0,
+    "phd2": 0.0,
+    "phase_preset": "Zero",
+    "win_mode": "gauss",
+    "win_pos": 0.5,
+    "win_peak_db": 0.0,
+    "win_start_db": 0.0,
+    "win_slope_db": 0.0,
+    "win_curv_db": 0.0,
+    "f": 400.0,
+    "df": 0.25,
+    "level": 0.0,
+    "glide": 60.0,
+    "gamma": 0.0001,
+    "N": 240,
+    "route": 2
+   },
+   "slots": [
+    240,
+    0,
+    0,
+    578485,
+    -309816,
+    13933,
+    0,
+    0,
+    0,
+    0,
+    33118224,
+    22370,
+    178956971,
+    0,
+    0,
+    -2178394
+   ],
+   "rtout": 2
+  }
+ ]
+}

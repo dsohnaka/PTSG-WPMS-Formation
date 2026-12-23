@@ -27,6 +27,10 @@
 #                                          LAB_B2_BRIEF_2026-12-22 §3: Raw typed in steps between T6's p = 1 hold
 #                                          and its Raw hold; T7 returning to G = 9 after G = 6. Off by default:
 #                                          the B0 session is unchanged.
+# 003 2026-12-23       Claude Code   Add : session(t8_stereo=): T8 opens with the stereo part, steps 1 to 5 of
+#                                          LAB_B2_ADDENDUM_T8_STEREO_2026-12-22 §1; skip= takes "T2" too (a
+#                                          session of T1 and T8 only); synthesize(chain=): the chain's response. Off by default: the older sessions are
+#                                          unchanged.
 # ============================================================================
 import json, math, os, random, sys
 
@@ -194,7 +198,7 @@ T6_RAW = dict(win_mode="raw", win_start_db=0.0, win_slope_db=-0.4, win_curv_db=0
 
 
 def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=120.0, t6_steps=False,
-            t7_back=False):
+            t7_back=False, t8_stereo=False):
     """Play the session sheet's takes on a VirtualBoard. Returns (log doc, board, marks): marks are the
     virtual times of the script's own steps (T0 on/off, each take's start)."""
     rng = random.Random(seed)
@@ -228,9 +232,10 @@ def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=
         marks["T1"] = vt.t
         ctl.test_origin()
         run(60.0)
-        marks["T2"] = vt.t
-        load(t2_preset)
-        run(40.0)
+        if "T2" not in skip:
+            marks["T2"] = vt.t
+            load(t2_preset)
+            run(40.0)
         if "T3" not in skip:
             marks["T3"] = vt.t
             load("lab_t3_single")
@@ -271,6 +276,25 @@ def session(seed=1, skip=(), skew_ppm=37.0, t2_preset="lab_t2_scale_g9", free_s=
                 ctl.set_g(g)
                 run(8.0)
         marks["T8"] = vt.t
+        if t8_stereo:                             # the addendum's steps 1 to 5
+            def move(b, **kw):
+                pr = ctl.set_block(b, **kw)
+                if pr:
+                    raise RuntimeError(f"T8 stereo: {pr}")
+            load("lab_t8_1_center")
+            run(9.0)
+            marks["ST_2"] = vt.t
+            move(2, chirp=2000.0)
+            run(9.0)
+            marks["ST_3"] = vt.t
+            load("lab_t8_2_ready")
+            run(4.0)
+            marks["ST_4"] = vt.t
+            load("lab_t8_3_start")
+            run(7.3)
+            marks["ST_5"] = vt.t
+            move(1, chirp=2000.0001)
+            run(22.0)
         # the free performance: a move every 2 .. 6 s
         end = vt.t + free_s
         while vt.t < end:
@@ -330,10 +354,14 @@ def patch_clip(doc, board, truth_tl, n_from, n_to):
 
 
 def synthesize(truth_tl, n_rec0, count, ppm=20.0, mute=None, gain=0.7, comb_db=-57.0, noise_db=-80.0,
-               seed=5, exact_windows=(), option="B"):
+               seed=5, exact_windows=(), option="B", chain=None):
     """The recording: float (L, R) of the truth at the recorder's instants n_rec0 + m / (1 + ppm 1e-6).
     mute: (n_on, n_off, n_ramp_end) of the soft mute (sweeps): silent from n_on, back to 0 dB at 60 dB/s from
-    n_off. Option A: no clock, no comb, no noise, gain 1, PCM rounded; exact_windows [(n0, n1)] bit-exact."""
+    n_off. Option A: no clock, no comb, no noise, gain 1, PCM rounded; exact_windows [(n0, n1)] bit-exact.
+    chain (option B, RH003): dict of lowpass_hz, shelf_db (reached at 3 kHz, from 1 kHz), right_db, right_delay
+    [samples], and comb_db, noise_db in place of the defaults."""
+    chain = dict(chain or {})
+    comb_db, noise_db = chain.get("comb_db", comb_db), chain.get("noise_db", noise_db)
     rng = np.random.default_rng(seed)
     if option == "A":
         ppm, gain, comb_db, noise_db = 0.0, 1.0, None, None
@@ -358,6 +386,14 @@ def synthesize(truth_tl, n_rec0, count, ppm=20.0, mute=None, gain=0.7, comb_db=-
                 eL, eR, _, _ = R.render_exact(truth_tl, n0, n1)
                 Li[a:b], Ri[a:b] = eL, eR
         return np.clip(Li, -2 ** 23, 2 ** 23 - 1), np.clip(Ri, -2 ** 23, 2 ** 23 - 1)
+    if chain:
+        N = 1 << math.ceil(math.log2(count + FS))
+        f = np.arange(N // 2 + 1) * FS / N
+        H = 10 ** (chain.get("shelf_db", 0.0) / 20 * np.clip((f - 1000) / 2000, 0, 1))
+        H[f > chain.get("lowpass_hz", FS)] = 0
+        L = np.fft.irfft(np.fft.rfft(L, N) * H, N)[:count]
+        H = H * 10 ** (chain.get("right_db", 0.0) / 20) * np.exp(-2j * np.pi * f * chain.get("right_delay", 0.0) / FS)
+        Rr = np.fft.irfft(np.fft.rfft(Rr, N) * H, N)[:count]
     t = np.arange(count) / FS
     comb = np.zeros(count)
     if comb_db is not None:

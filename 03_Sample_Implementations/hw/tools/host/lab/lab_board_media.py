@@ -10,14 +10,19 @@
 #     replay of the log at the recorder's instants, through the alignment,
 #     gain and floor that analyze_lab_recording.py measured (its analysis.json);
 #   * the first CLIP: the replay's samples around it (render_exact, bit for bit),
-#     with the board's CLIP reads before and after it marked.
+#     with the board's CLIP reads before and after it marked;
+#   * T8's stereo part: rho(t), the correlation of left and right, recording and
+#     replay in one figure (from analysis.json alone; LAB_B2_ADDENDUM_T8_STEREO
+#     _2026-12-22 §3.3).
 # Figures only: every number is the analysis's or the replay's.
 #
 #   python3 lab_board_media.py LOG.json REC.wav ANALYSIS.json --out DIR [--mark T8:686,707,771,854]
+#   python3 lab_board_media.py --stereo-only ANALYSIS.json --out DIR
 # License: MIT (Layer 3 tooling; not part of the WPMS design).
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-12-23       Claude Code   Add : First version (LAB_B2_BRIEF_2026-12-22 §6, the media).
+# 002 2026-12-23       Claude Code   Add : the stereo part's rho(t) figure, --stereo-only.
 # ============================================================================
 import argparse, json, math, os, sys
 
@@ -49,7 +54,46 @@ def stft_db(x, nper, hop):
     return S.T, (np.arange(k) * hop + nper / 2) / FS, np.arange(nper // 2 + 1) * FS / nper
 
 
+def stereo_figures(res, out):
+    """rho(t) of each pass of T8's stereo part, recording and replay (analysis.json's "stereo")."""
+    made = []
+    for i, d in enumerate(res.get("stereo") or []):
+        t, rec, rep = (np.array(d[k], float) for k in ("t", "rho_rec", "rho_replay"))
+        fig, ax = plt.subplots(figsize=(12, 4.2), dpi=130)
+        ax.fill_between(t, rep - d["tol"], rep + d["tol"], color=PRED, alpha=0.12, lw=0,
+                        label=f"tolerance, ±{d['tol']:g}")
+        ax.plot(t, rep, color=PRED, lw=2.0, label="predicted (replay of the log)")
+        ax.plot(t, rec, color=REC, lw=1.2, label="recorded")
+        ax.axvline(0, color=INK, lw=0.8, ls="--")
+        ax.text(0, -0.36, f" step 5: right chirp {d['lsb']:+d} LSB", color=INK, fontsize=9)
+        if d.get("next_move") is not None and d["next_move"] < t[-1]:
+            ax.axvline(d["next_move"], color=INK, lw=0.6, ls=":")
+            ax.text(d["next_move"], -0.36, " next move", color=INK, fontsize=9)
+        ax.set_ylim(-0.42, 1.08)
+        ax.set_xlim(t[0], t[-1])
+        ax.grid(color=GRID, lw=0.5)
+        ax.set_xlabel("s after step 5 (board time)")
+        ax.set_ylabel("correlation of left and right, ρ")
+        ax.set_title("T8: the stereo image opens — ρ = 1 is mono, ρ = 0 is fully decorrelated (0.2 s windows)",
+                     fontsize=10, loc="left")
+        ax.legend(loc="upper right", fontsize=9, frameon=False)
+        fig.tight_layout()
+        p = os.path.join(out, f"stereo_rho{'' if len(res['stereo']) == 1 else f'_{i + 1}'}.png")
+        fig.savefig(p)
+        plt.close(fig)
+        made.append(p)
+    return made
+
+
 def main():
+    if "--stereo-only" in sys.argv:
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--stereo-only", required=True, metavar="ANALYSIS.json")
+        ap.add_argument("--out", required=True)
+        a = ap.parse_args()
+        os.makedirs(a.out, exist_ok=True)
+        print("\n".join(stereo_figures(json.load(open(a.stereo_only)), a.out)) or "no stereo part in the analysis")
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("log")
     ap.add_argument("wav")
@@ -177,6 +221,7 @@ def main():
         fig.savefig(p)
         plt.close(fig)
         made.append(p)
+    made += stereo_figures(json.load(open(a.analysis)), a.out)
     print("\n".join(made))
 
 

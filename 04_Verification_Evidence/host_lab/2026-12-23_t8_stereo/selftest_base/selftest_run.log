@@ -1,0 +1,70 @@
+selftest: the scripted session (virtual board) ...
+  session: 11863 steps, 441.1 s, 121 s
+nominal, option B (+20 ppm, offset, comb -57 dBFS, noise -80 dBFS): option B, 446.7 s synthesized in 21 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 69 anchors, 43 kept, rms 0.08 samples, +20.00 ppm
+  fine 1: 56 anchors, 56 kept, residual rms 0.030 samples; correction -0.142 + -0.0047 ppm
+  fine 2: 56 anchors, 56 kept, residual rms 0.029 samples; correction -0.000 + +0.0000 ppm
+  alignment: T1 onset at recorder sample 1034126.68, clock +20.000 ppm, gain -3.10 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0004 ppm, T1 onset error 0.001 samples (57 s)
+nominal, option A (the board's PCM, E-BIT): option A, 446.7 s synthesized in 23 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 71 anchors, 51 kept, rms 0.01 samples, +0.00 ppm
+  fine 1: 68 anchors, 68 kept, residual rms 0.016 samples; correction +0.002 + +0.0000 ppm
+  alignment: T1 onset at recorder sample 1034106.00, clock +0.000 ppm, gain -0.00 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0000 ppm, T1 onset error 0.000 samples (52 s)
+mutant: tau_B +50 ms: option B, 446.7 s synthesized in 23 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 69 anchors, 43 kept, rms 0.07 samples, +20.00 ppm
+  fine 1: 56 anchors, 55 kept, residual rms 0.022 samples; correction -0.126 + -0.0052 ppm
+  fine 2: 56 anchors, 55 kept, residual rms 0.022 samples; correction +0.000 + +0.0000 ppm
+  alignment: T1 onset at recorder sample 1034126.70, clock +19.999 ppm, gain -3.47 dB, polarity +
+  -> ok: caught by: ["T4 B's pulse after A's (ms)"] (63 s)
+  crest mutant: Schroeder PHD1, PHD2 x 0.62 -> crest 8.00 dB (nominal 6.00)
+mutant: crest +2 dB (Schroeder phases x 0.62): option B, 446.7 s synthesized in 22 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 56 anchors, 42 kept, rms 0.07 samples, +20.01 ppm
+  fine 1: 44 anchors, 43 kept, residual rms 0.029 samples; correction -0.135 + -0.0047 ppm
+  fine 2: 44 anchors, 43 kept, residual rms 0.028 samples; correction +0.001 + -0.0001 ppm
+  alignment: T1 onset at recorder sample 1034126.68, clock +20.000 ppm, gain -3.27 dB, polarity +
+  -> ok: caught by: ['T3 crest factor, Schroeder (dB)'] (66 s)
+mutant: centroid +5 % (T6: OM0, OMD1 x 1.05): option B, 446.7 s synthesized in 23 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 60 anchors, 40 kept, rms 0.05 samples, +20.00 ppm
+  fine 1: 52 anchors, 51 kept, residual rms 0.020 samples; correction -0.142 + -0.0053 ppm
+  fine 2: 52 anchors, 51 kept, residual rms 0.019 samples; correction +0.000 + -0.0000 ppm
+  alignment: T1 onset at recorder sample 1034126.70, clock +19.999 ppm, gain -3.34 dB, polarity +
+  -> ok: caught by: ['T6 centroid, p = 0', 'T6 centroid, p = 0.5', 'T6 centroid, p = 1', 'T6 centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin²'] (59 s)
+mutant: period +11.45 ms (T2: OMD1 5592 -> 5588): option B, 446.7 s synthesized in 26 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 69 anchors, 45 kept, rms 0.07 samples, +20.00 ppm
+  fine 1: 56 anchors, 55 kept, residual rms 0.031 samples; correction -0.159 + -0.0031 ppm
+  fine 2: 56 anchors, 55 kept, residual rms 0.031 samples; correction +0.000 + -0.0000 ppm
+  alignment: T1 onset at recorder sample 1034126.68, clock +20.000 ppm, gain -3.12 dB, polarity +
+  -> ok: caught by: ['T2 block 0 (261.6 Hz) lobe period (ms)', 'T2 block 1 (329.6 Hz) lobe period (ms)', 'T2 block 2 (392.0 Hz) lobe period (ms)', 'T2 block 3 (523.3 Hz) lobe period (ms)', 'T2 block 4 (659.3 Hz) lobe period (ms)', 'T2 block 5 (784.0 Hz) lobe period (ms)', 'T2 block 6 (1046.5 Hz) lobe period (ms)', 'T2 block 7 (130.8 Hz) lobe period (ms)'] (62 s)
+selftest: the session without T4 ...
+mutant: a missing take (T4 not played): option B, 405.8 s synthesized in 25 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T5 164.08 s, T6 204.08 s, T6_0 204.51 s, T6_1 224.51 s, T6_2 244.52 s, T6_3 264.52 s, T7 284.58 s, T8 316.53 s; missing ['T4']
+  coarse: 67 anchors, 48 kept, rms 0.06 samples, +20.00 ppm
+  fine 1: 63 anchors, 61 kept, residual rms 0.051 samples; correction -0.174 + -0.0023 ppm
+  fine 2: 63 anchors, 61 kept, residual rms 0.052 samples; correction -0.001 + +0.0000 ppm
+  alignment: T1 onset at recorder sample 1005327.11, clock +20.000 ppm, gain -3.10 dB, polarity +
+  -> ok: caught by: ['T4 T4: found in the log'] (67 s)
+selftest: the session with a T6 hold followed by intermediate Raw settings ...
+nominal, option B, a T6 hold followed by intermediate Raw settings: option B, 472.4 s synthesized in 30 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 328.53 s, T7 348.59 s, T8 380.54 s
+  coarse: 81 anchors, 58 kept, rms 0.07 samples, +20.01 ppm
+  fine 1: 73 anchors, 72 kept, residual rms 0.029 samples; correction -0.132 + -0.0046 ppm
+  fine 2: 73 anchors, 72 kept, residual rms 0.029 samples; correction -0.001 + +0.0000 ppm
+  alignment: T1 onset at recorder sample 1079614.59, clock +20.000 ppm, gain -3.10 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0005 ppm, T1 onset error 0.003 samples (66 s)
+selftest: the session with T7 back to G = 9 after the first clip ...
+nominal, option B, T7 back to G = 9 after the first clip: option B, 458.5 s synthesized in 26 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 364.53 s
+  coarse: 66 anchors, 44 kept, rms 0.07 samples, +20.00 ppm
+  fine 1: 56 anchors, 55 kept, residual rms 0.025 samples; correction -0.128 + -0.0048 ppm
+  fine 2: 55 anchors, 55 kept, residual rms 0.026 samples; correction +0.001 + -0.0001 ppm
+  alignment: T1 onset at recorder sample 1019348.40, clock +19.999 ppm, gain -3.10 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0010 ppm, T1 onset error 0.012 samples (71 s)
+selftest: PASS (1392 s)
+exit 0

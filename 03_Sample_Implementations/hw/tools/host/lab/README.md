@@ -18,10 +18,10 @@ The GUI plays WPMS safely and keeps some axes fixed. **The Lab opens those axes*
 | `wpms_lab_ctl.py` | The controller, no Tk: a subclass of the GUI's `Controller` (`../gui/wpms_ctl.py`, imported, not copied). It overrides `slots_of(b)` (the one seam, `wpms_ctl.py` RH003), the checks of a desired state, phase seeding and presets. The coalescing law and the switch's GO check are the GUI's. RH002: after each of its GOs is seen applied, one read of APPLIED_SAMPLE ("APPLIED_SAMPLE of GO n"), so that the log names the sweep every GO landed on. |
 | `lab_shapes.py` | The conversions, pure functions: knobs → slot words, the indicators. Checked against the customer's oracle. |
 | `test_lab.py` | V-L1 (`lab_shapes.py` against the oracle and the GUI's `gaussian()`), V-L2 (`--v2`: the controller headless against the bridge, the stand-ins and the GUI test's freeze model; `--logs DIR` keeps its step log for the V-L3 replay). |
-| `presets/` | `dirichlet_scale.json`, `schroeder_pad.json`, `chirp_bloom.json` — the three starters; `lab_t2_scale_g9.json`, `lab_t3_single.json`, `lab_t4_pair.json` — the board session's (LAB_BOARD_PLAN_2026-12-16, written by `lab_expected.py --presets`). |
+| `presets/` | `dirichlet_scale.json`, `schroeder_pad.json`, `chirp_bloom.json` — the three starters; `lab_t2_scale_g9.json`, `lab_t3_single.json`, `lab_t4_pair.json` — the board session's (LAB_BOARD_PLAN_2026-12-16, written by `lab_expected.py --presets`); `lab_t8_1_center.json`, `lab_t8_2_ready.json`, `lab_t8_3_start.json` — the stereo part of T8 (LAB_B2_ADDENDUM_T8_STEREO_2026-12-22). |
 | `lab_render.py` | The board's sound predicted at its real time from a Lab or GUI step log: `Timeline.from_log` (every GO on the sweep APPLIED_SAMPLE names), `render_exact` (PCM bit for bit, as sweep_sim.Reference → l1_model) and `render_float` (at any sample instants, e.g. another clock). `--selftest` checks both against the chain. |
 | `lab_expected.py` | The board session's expected values (plan §3), from the presets' slots and the ROM's origin: writes `04_Verification_Evidence/host_lab/expected_<date>.md` / `.json` before the session. |
-| `analyze_lab_recording.py` | The recording against the replay of the session's log: alignment (offset, clock in ppm, gain, polarity), the takes from the log, every feature of plan §3, envelopes, E-BIT for an option A capture. `--selftest`: synthetic recordings and five mutants. |
+| `analyze_lab_recording.py` | The recording against the replay of the session's log: alignment (offset, clock in ppm, gain, polarity), the takes from the log, every feature of plan §3, envelopes, E-BIT for an option A capture, and T8's stereo part: the left–right correlation ρ(t), recording against replay. `--takes T1,T8` for a session of some takes only. `--selftest`: synthetic recordings and nine mutants (`--cases base`, `stereo-full`, `stereo-short`: parts that can run side by side). |
 | `lab_session_sim.py` | For the self-test only: a scripted session (T0 … T8) of the Lab's own controller on a virtual board, and the synthetic recording (clock, offset, the 250 Hz comb, noise). |
 | `start_lab.bat` | One-click start on Windows, made from the architect's `../gui/start_wpms.bat`. |
 
@@ -44,7 +44,7 @@ The GUI plays WPMS safely and keeps some axes fixed. **The Lab opens those axes*
   python test_lab.py --v2 --logs logs/                  (V-L1, V-L2)
   python ../gui/cosim_gui_replay.py logs/v_l2_lab.json   (V-L3: the same replay as the GUI's)
   python lab_render.py --selftest                        (the replay renderer against the chain)
-  python analyze_lab_recording.py --selftest             (the analysis on synthetic recordings, 5 mutants)
+  python analyze_lab_recording.py --selftest             (the analysis on synthetic recordings, 9 mutants)
   ```
 
 - **The board session (LAB_BOARD_PLAN_2026-12-16):**
@@ -52,6 +52,8 @@ The GUI plays WPMS safely and keeps some axes fixed. **The Lab opens those axes*
   ```
   python lab_expected.py                                 (expected values, before the session)
   python analyze_lab_recording.py LOG.json REC.wav [--option A|B] --out DIR   (after it)
+  python analyze_lab_recording.py LOG.json REC.wav --takes T1,T8 --out DIR     (T1 and T8 only: the stereo take)
+  python lab_board_media.py --stereo-only DIR/analysis.json --out DIR          (the figure of ρ(t))
   ```
 
 Press **Test origin** first in a board session: only a log that starts at the origin replays in RTL-SIM (ruling 2026-10-14).
@@ -108,6 +110,7 @@ It keeps both the knobs and the resolved slots. On load, the slots are recompute
 | *Lab T2 scale G9* | Board session T2 and T7: Dirichlet scale's eight blocks, unchanged, at G override 9 (at 8 the coinciding lobes reach 0 dBFS and set the sticky CLIP). |
 | *Lab T3 single* | Board session T3 and T6: one block, N = 240 at 1/4 Hz around 400 Hz, Gaussian window, 0 dB, zero phases, G override 9. 4 s pulses; Schroeder + Seed makes them a steady tone. |
 | *Lab T4 pair* | Board session T4: blocks 1 and 2 at 220 Hz and 880 Hz, N = 240 at 1/16 Hz, lobe offsets 0 and 4 s, G override 9. |
+| *T8-1 center*, *T8-2 ready*, *T8-3 start* | The stereo part of T8, loaded in this order. 1: block 2 alone on L and R (then set its chirp to 2000). 2: blocks 0 (L) and 1 (R) seeded while block 2 plays; the sound does not change. 3: the sweep word only, so 0 and 1 start in the same sample and L = R exactly. Then block 1's chirp 2000.0001 (+9 LSB) opens the image. |
 
 The session presets share G = 9: the Lab writes the master knobs before the blocks' GOs, so loading a preset with a lower G would first play the blocks still sounding louder, and CLIP is sticky.
 

@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "name": "T8-3 start",
+ "note": "T8, step 3. The sweep word only: blocks 0 and 1 start together in the same sample, so L = R exactly. Then set the chirp of block 1 to 2000.0001 (+9 LSB of OMD2) and Enter once: the image opens.",
+ "nmax": 1008,
+ "master": {
+  "mg_target": 0,
+  "mg_rate": 13933,
+  "g_ctrl": 25
+ },
+ "sweep": [
+  0,
+  1
+ ],
+ "blocks": []
+}
