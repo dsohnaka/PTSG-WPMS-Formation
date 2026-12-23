@@ -1,6 +1,6 @@
 # WPMS Lab — on the board / WPMS Lab——実機収録
 
-*CC0 · prepared 2026-12-23 by Claude Code for the architect, per `LAB_B2_BRIEF_2026-12-22` and `LAB_BOARD_PLAN_2026-12-16.md` §5 B2. **OUTSIDE WPMS** (Layer 3 tooling). Expected values: `host_lab/expected_2026-12-18.json`, committed in B0 (`efc3d2e`) before the session, unchanged. Folder of this session: `host_lab/2026-12-22_board/`.*
+*CC0 · prepared 2026-12-23 by Claude Code (O3 closed the same day with the architect's answers) for the architect, per `LAB_B2_BRIEF_2026-12-22` and `LAB_BOARD_PLAN_2026-12-16.md` §5 B2. **OUTSIDE WPMS** (Layer 3 tooling). Expected values: `host_lab/expected_2026-12-18.json`, committed in B0 (`efc3d2e`) before the session, unchanged. Folder of this session: `host_lab/2026-12-22_board/`.*
 
 *State: **recorded on 2026-12-22, analysed on 2026-12-23.** The analysis was changed as asked, self-tested and committed before the WAV was read (`61c175e`). Both RTL replays pass. The committed analysis then gives **every row within tolerance except the two T1 rows.** T1 fails for a reason found in the recording chain's clock, not in the board (D6): with T1's own delay taken out, both T1 rows pass. A renderer bug was also found (D7). It lowers T8's envelope correlation to 0.9507 (tolerance ≥ 0.95); a patched copy gives 0.9985. Neither D6 nor D7 is fixed here: both are filed. Evidence class of the measured column: **SILICON** (option B: the analog chain), except the R rows (**RTL-SIM**) and the C row (host renders of the log).*
 
@@ -28,7 +28,7 @@ Steps 4 and 5 came after the WAV was read. Nothing in step 5 changes a verdict o
 | Reconstructed log (analysis only) | `wpms_gui_20261222_221042_with_origin.json`: two steps inserted at index 1202 for the second board press (GO_SEQ read 2, TEST_ORIGIN), as its `reconstructed` field says. T1's landing is exact: APPLIED_SAMPLE 3,313,365 |
 | Transaction times | `wpms_times_20261222_221057.csv` |
 | Recording | **`WPMS LAB 02.wav`**, 286,398,800 bytes, SHA-256 `e039420592c7c3df515e99bbfc9d21c0dd3da8933176f6889bd4a7e1956bd05e`. Header: PCM (format 1), **48,000 Hz, 24 bit, 2 channels**, 47,733,120 frames = **994.44 s**, as the size predicted. Read from the architect's copy on Google Drive (same size as the original in Dropbox). **Not in the repository** |
-| Recording chain | option B (analog), assumed; *to be confirmed by the architect* |
+| Recording chain | **option B (analog), confirmed by the architect (2026-12-23):** the HDMI splitter's analog audio output (its analog audio is known to be modest) → the audio interface of a **Maschine MK3** (reasonable quality) |
 
 T1's onset is at recorder sample 3,207,715.15 (66.83 s into the file). The earlier test origin sounds 19.64 s before it (`t1_local/t1_phase.log`, `media/spectrogram_T1.png`). **The alignment locked to the second press**, as the brief requires.
 
@@ -96,19 +96,19 @@ Filed, not adjusted. None of them changes a tolerance or an expected value.
 
 | # | Deviation | Effect | Status |
 |---|---|---|---|
-| D1 | **The test origin of T1 was pressed on the board**, twice, 19.64 s apart (KEY[1], per the log; *to be confirmed by the architect*). It is not in the log, so the log was reconstructed for the analysis: two steps inserted, nothing else. | T1's landing is exact anyway (APPLIED_SAMPLE). The original log replays PASS as the evidence for the switch; the reconstruction replays PASS too. The alignment locked to the second press. | recorded |
+| D1 | **The test origin of T1 was pressed on the board**, twice, 19.64 s apart (KEY[1]: **confirmed by the architect**, 2026-12-23). It is not in the log, so the log was reconstructed for the analysis: two steps inserted, nothing else. | T1's landing is exact anyway (APPLIED_SAMPLE). The original log replays PASS as the evidence for the switch; the reconstruction replays PASS too. The alignment locked to the second press. | recorded |
 | D2 | **T8 lasted about 4.5 min** (643.0 → 914.15 s after T1: 271 s) instead of 2–3 min. The recording stops at T1 + 927.6 s, 13.5 s into the final test origin; the log runs on to T1 + 1,058.8 s (status polls). | T8's rows use T8 up to the end of the recording. | recorded |
 | D3 | **T5 at G = 8**, the preset's own, not G = 9 like the B0 presets. | The expected envelope is the replay's, which plays G = 8 from the log. | recorded |
 | D4 | **T6: Raw typed in steps** (465.0 and 477.8 s) between the p = 1 hold and the Raw hold. | Handled by RH002 item 1 before the WAV: the p = 1 hold ends at 465.0 s. | handled before the WAV |
 | D5 | **T7 went back to G = 9** at 628.8 s (via 7 and 8) after the first clip. | Handled by RH002 item 2 before the WAV: steps after the first predicted clip are not judged for "CLIP 0". | handled before the WAV |
 | D6 | **The recorder's clock drifts against the board's** (§4): the analysis fits one straight line (offset + one clock) to the whole session. That line leaves T1, at the start, **10.24 samples (−76.7° at 998 Hz)** out of phase. T1's two estimators need the recording and the replay in phase: the carrier by the phase slope of their product, and the nulls by zero crossings. With 77° they fail. The chain's "lines" near the band are then fitted to T1 itself, and the carrier reads +0.169 Hz, with no usable null. T2–T8 do not depend on phase at 1 kHz and are unaffected. *Supplementary* (`t1_local/t1_local.md`): one number was measured, T1's delay in its own band (+10.244 samples), and the recording before T2 was advanced by it. The committed analysis, unchanged, then gives **carrier 997.9627 Hz (error 0.0068 Hz) and null spacing 253.6242 ms**. Only 3 nulls are usable, ± 0.13 ms, so the null spacing is a weak pass. Alignment-free checks agree: over T1 the transfer is flat (−12.62 dB, ± 0.13 dB p10–p90), and from 10 to 64 s the recording's spectral centroid is the replay's to +0.0003 Hz (`t1_local/t1_spec.log`). | **T1 carrier and null spacing FAIL** in the committed analysis. They are a limit of the analysis (the plan's error, not the board's): a straight-line clock was assumed for 16 minutes. | **open** (O1) |
 | D7 | **`lab_render.render_float` (B0, RH001) renders silence** for a segment that starts at MG mute (−2³¹) when MG rises inside it. The separable path's `amp0 = exp2_q131(win + LP·16 + MG(start)·16)` underflows to integer 0, and the per-sample MG factor then multiplies 0. In this session only one segment is affected: the Lab's final test origin at T1 + 914.15 s, which lands during the mute of 908.58 s. `render_exact` and the RTL replays are not affected. *Supplementary* (`render_float_mute/`): a patched copy, with the separable path's reference level taken without MG, equals `render_exact` to 0.5 LSB. With it, T8's envelope correlation is **0.9985 / 0.9986** instead of 0.9507 / 0.9507. | T8's envelope row passes by 0.0007 in the committed analysis; the margin is the renderer's, not the board's. `media/envelope_T8.png` shows the committed prediction; `media/envelope_T8_end_render_float_mute.png` shows both. | **open** (O2) |
-| D8 | T0's floor carries a family of lines at ≈ 48.97 Hz multiples (−80.9 dBFS and below). The 250 Hz splitter comb of 2026-10-18 (−57 dBFS) is absent. | The chain differs from that of 2026-10-18; outside WPMS. | recorded |
+| D8 | T0's floor carries a family of lines at ≈ 48.97 Hz multiples (−80.9 dBFS and below). The 250 Hz splitter comb of 2026-10-18 (−57 dBFS) is absent. The chain is not that of 2026-10-18: the splitter's analog audio output went to a Maschine MK3 audio interface (architect, 2026-12-23). | The floor and the drifting clock of D6 belong to the chain; outside WPMS. | recorded |
 | D9 | **The left–right image of T8 was not played**: it will be a separate take. | No row. | separate take |
 
 **The practice session of 2026-12-20** (an older image, no log saved) is not evidence and is not used here.
 
-**S0.** B0's expected values were committed in `efc3d2e` (2026-12-18 11:37 UTC, "B0 of the Lab board session: expected values, presets, analysis, self-test"). *The hash the architect wrote down at S0, if he did: to be asked.*
+**S0.** B0's expected values were committed in `efc3d2e` (2026-12-18 11:37 UTC, "B0 of the Lab board session: expected values, presets, analysis, self-test"). **The architect did not write a hash down at S0** (2026-12-23): S0 rests on that commit, which precedes the session.
 
 ## 6. Media for the video (plan §5 B2 item 4) / 動画用の素材
 
@@ -131,7 +131,7 @@ No MP4 was made.
 
 - **O1 (D6).** The analysis's alignment for a long session: fit the offset locally per take (from the anchors near it), or fit a smooth clock instead of a straight line. Then re-run, and T1 would be judged by the committed rule. Not done here (brief: stop after the report).
 - **O2 (D7).** Fix `render_float`'s separable path (the one-line change of `render_float_mute.py`), and add a case to `lab_render.py`'s self-test: a landing in a mute, MG rising after it. Not done here.
-- **O3.** Confirm with the architect: option B (the analog chain, and what it was on 2026-12-22, D8); the two KEY[1] presses (D1); the S0 hash.
+- **O3.** *Closed 2026-12-23.* The architect confirmed option B (HDMI splitter analog output → Maschine MK3, D8) and the two KEY[1] presses (D1); no hash was written down at S0.
 
 ## 9. Files / ファイル
 
