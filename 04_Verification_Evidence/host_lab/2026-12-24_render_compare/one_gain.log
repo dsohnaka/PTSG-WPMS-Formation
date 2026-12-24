@@ -1,0 +1,13 @@
+95466240 samples (both channels); original 0 but rendered not 0: 0
+allowed gain: 1.000124096866 ... 1.000124096878  (0.00107782 ... 0.00107782 dB)
+g = 1.000124096872: rendered = round(original x g) fails for 0 samples; peak 2522583 -> 2522896.04 LSB, -10.43581 dBFS
+ONE GAIN, ROUNDED: no dither, no filter, no automation
+before T1: gain +0.001071 dB over 3207715 frames
+T1: gain +0.001071 dB over 3461839 frames
+T2: gain +0.001076 dB over 3458929 frames
+T3: gain +0.001077 dB over 3911961 frames
+T4: gain +0.001077 dB over 3481714 frames
+T5: gain +0.001078 dB over 3523773 frames
+T6: gain +0.001075 dB over 8253507 frames
+T7: gain +0.001078 dB over 4770527 frames
+T8: gain +0.001078 dB over 13663155 frames

@@ -1,0 +1,28 @@
+== compare_render.py --selftest
+ok     copy: not changed; offset +0.0000, gain +0.00000 / +0.00000 dB, residual -300.0 dBFS, none: bit for bit
+ok     cut 1234 samples at the head: not changed; offset -1234.0000, gain +0.00000 / +0.00000 dB, residual -300.0 dBFS, none: bit for bit
+ok     gain -0.3 dB: not changed; offset +0.0000, gain -0.30000 / -0.30000 dB, residual -149.3 dBFS, rounding to the file's word only (0.29 LSB)
+ok     triangular dither: not changed; offset +0.0000, gain +0.00000 / -0.00000 dB, residual -144.5 dBFS, white, about the size of dither with rounding (0.41 LSB rectangular, 0.50 LSB triangular)
+ok     gain drifting by 0.05 dB: CHANGED (residual above -100 dBFS; gain moves by 0.0424 dB between parts or channels); offset +0.0000, gain -0.02421 / -0.02420 dB, residual -87.0 dBFS, larger than dither
+ok     limiter: CHANGED (residual above -100 dBFS); offset +0.0000, gain -0.00009 / -0.00017 dB, residual -86.9 dBFS, larger than dither
+ok     one sample inserted half-way: CHANGED (residual above -100 dBFS; gain moves by 13.9262 dB between parts or channels; offset moves by 1.0000 samples between parts or channels); offset +0.0000, gain -4.11766 / -4.11020 dB, residual -33.3 dBFS, larger than dither
+ok     right channel +0.05 dB: CHANGED (gain moves by 0.0500 dB between parts or channels); offset +0.0000, gain +0.00000 / +0.05000 dB, residual -149.3 dBFS, rounding to the file's word only (0.29 LSB)
+ok     44.1 kHz -> 48 kHz: not changed; offset -0.0000, gain -0.00000 / +0.00000 dB, residual -146.3 dBFS, white, about the size of dither with rounding (0.41 LSB rectangular, 0.50 LSB triangular)
+ok     96 kHz -> 48 kHz, 0.3 sample late: not changed; offset +0.3000, gain +0.00000 / +0.00000 dB, residual -147.5 dBFS, white, about the size of dither with rounding (0.41 LSB rectangular, 0.50 LSB triangular)
+selftest: PASS
+
+== one_gain_check.py --selftest
+-- one gain
+1920000 samples (both channels); original 0 but rendered not 0: 0
+allowed gain: 1.000124347177 ... 1.000124347344  (0.00108000 ... 0.00108000 dB)
+g = 1.000124347261: rendered = round(original x g) fails for 0 samples; peak 1158540 -> 1158684.06 LSB, -17.19450 dBFS
+ONE GAIN, ROUNDED: no dither, no filter, no automation
+-- one gain and triangular dither
+1920000 samples (both channels); original 0 but rendered not 0: 0
+allowed gain: 1.500000000000 ... 0.500000000000  (3.52182518 ... -6.02059991 dB)
+NOT one gain: no g satisfies every sample
+-- one gain, missing for 10 ms
+1920000 samples (both channels); original 0 but rendered not 0: 0
+allowed gain: 1.000124347177 ... 1.000000762721  (0.00108000 ... 0.00000662 dB)
+NOT one gain: no g satisfies every sample
+selftest: PASS
