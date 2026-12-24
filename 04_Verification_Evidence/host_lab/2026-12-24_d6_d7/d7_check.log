@@ -1,0 +1,9 @@
+(1) a landing in a mute (MG -2^31), MG rising after it (lab_render selftest, case 4):
+    before (main)  render_exact peak 17145 LSB, render_float peak 0.0 LSB, max |float - exact| 17145.000 LSB
+    this branch    render_exact peak 17145 LSB, render_float peak 17145.2 LSB, max |float - exact| 0.500 LSB
+(2) the 2026-12-22 session's log: the level (dBFS, left) of 0.25 s at T1 + 915.5 s:
+    render_exact                        -25.36
+    from T1 + 880.0 s: before  -240.00   this branch   -25.36   (this branch - exact: max 0.51 LSB)
+    from T1 + 914.0 s: before  -240.00   this branch   -25.36   (this branch - exact: max 0.51 LSB)
+    from T1 + 914.2 s: before   -27.06   this branch   -25.36   (this branch - exact: max 0.51 LSB)
+exit 0

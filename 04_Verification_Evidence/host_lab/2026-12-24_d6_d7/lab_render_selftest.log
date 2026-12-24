@@ -1,0 +1,9 @@
+lab_render selftest — evidence class ORACLE (the chain cosim_switch.py checks the RTL with)
+  primitives vs the scalar originals (exp2_q131 of the oracle, sin_q040, product_q163): True / True / True over 20,005 / 20,005 / 20,000 values
+  render_exact vs sweep_sim.Reference -> l1_model.Output: 8896/8896 samples (L, R) equal over 12 random timelines (full and partial GOs, glides, chirps, sweep changes, MG and G writes)
+  render_float vs render_exact: max |difference| 1.425 LSB of 24 bits (<= 8 required: the Maclaurin core is within 2^-24 of sin per bin, the float sum is not)
+  (3 s)
+  render_exact vs the same chain on the presets dirichlet_scale, chirp_bloom, lab_t3_single, lab_t4_pair (up to 1,008 bins a sweep): 240/240 samples equal
+  a landing in a mute (MG -2^31), MG rising after it: render_exact = reference True; render_float max |difference| 0.500 LSB (peak 17145 LSB)
+lab_render selftest: PASS
+exit 0

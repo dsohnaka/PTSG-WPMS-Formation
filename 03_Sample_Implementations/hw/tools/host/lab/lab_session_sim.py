@@ -31,6 +31,10 @@
 #                                          LAB_B2_ADDENDUM_T8_STEREO_2026-12-22 §1; skip= takes "T2" too (a
 #                                          session of T1 and T8 only); synthesize(chain=): the chain's response. Off by default: the older sessions are
 #                                          unchanged.
+# 004 2026-12-24       Claude          Add : synthesize(drift=(amp, tau)): the recorder's clock drifts against the
+#                                          board's beyond a straight line, as on 2026-12-22 (reports/lab_board.md
+#                                          D6): the recording is late by amp * exp(-t / tau) samples more, t from
+#                                          its start. Off by default: the older cases are unchanged.
 # ============================================================================
 import json, math, os, random, sys
 
@@ -354,20 +358,38 @@ def patch_clip(doc, board, truth_tl, n_from, n_to):
 
 
 def synthesize(truth_tl, n_rec0, count, ppm=20.0, mute=None, gain=0.7, comb_db=-57.0, noise_db=-80.0,
-               seed=5, exact_windows=(), option="B", chain=None):
+               seed=5, exact_windows=(), option="B", chain=None, drift=None):
     """The recording: float (L, R) of the truth at the recorder's instants n_rec0 + m / (1 + ppm 1e-6).
     mute: (n_on, n_off, n_ramp_end) of the soft mute (sweeps): silent from n_on, back to 0 dB at 60 dB/s from
     n_off. Option A: no clock, no comb, no noise, gain 1, PCM rounded; exact_windows [(n0, n1)] bit-exact.
     chain (option B, RH003): dict of lowpass_hz, shelf_db (reached at 3 kHz, from 1 kHz), right_db, right_delay
-    [samples], and comb_db, noise_db in place of the defaults."""
+    [samples], and comb_db, noise_db in place of the defaults.
+    drift (option B, RH004): (amp, tau_s): recorder sample m is late by amp * exp(-m / FS / tau_s) samples more
+    than the straight line says. Rendered in pieces of 5 s, each on its own straight line through the curve's
+    values at its ends (no interpolation of the rendered sound)."""
     chain = dict(chain or {})
     comb_db, noise_db = chain.get("comb_db", comb_db), chain.get("noise_db", noise_db)
     rng = np.random.default_rng(seed)
     if option == "A":
         ppm, gain, comb_db, noise_db = 0.0, 1.0, None, None
     dt = 1.0 / (1.0 + ppm * 1e-6)
-    L, Rr = R.render_float(truth_tl, n_rec0, dt, count, dtype=np.float64)
-    pos = n_rec0 + dt * np.arange(count)
+    if drift and option != "A":
+        amp, tau = drift
+        P = 5 * FS
+        ks = np.arange(0, count + P, P)
+        pk = n_rec0 + dt * (ks - amp * np.exp(-ks / FS / tau))           # board position of recorder sample k
+        L, Rr = np.zeros(count), np.zeros(count)
+        pos = np.zeros(count)
+        for i in range(len(ks) - 1):
+            k0, k1 = int(ks[i]), int(min(ks[i + 1], count))
+            if k1 <= k0:
+                break
+            step = (pk[i + 1] - pk[i]) / P
+            L[k0:k1], Rr[k0:k1] = R.render_float(truth_tl, pk[i], step, k1 - k0, dtype=np.float64)
+            pos[k0:k1] = pk[i] + step * np.arange(k1 - k0)
+    else:
+        L, Rr = R.render_float(truth_tl, n_rec0, dt, count, dtype=np.float64)
+        pos = n_rec0 + dt * np.arange(count)
     if mute:
         n_on, n_off = mute
         g = np.ones(count)

@@ -40,6 +40,10 @@
 # ----------------------------------------------------------------------------
 # REVISION HISTORY(RH)
 # 001 2026-12-18       Claude Code   Add : First version (LAB_BOARD_PLAN_2026-12-16 §5 B0).
+# 002 2026-12-24       Claude          Fix : render_float rendered silence for a segment starting at MG mute when MG
+#                                          rose inside it (reports/lab_board.md D7, O2): the separable path's
+#                                          reference level is taken without MG unless MG is constant. Self-test:
+#                                          the case of a landing in a mute with MG rising after it.
 # ============================================================================
 import argparse, gzip, json, math, os, random, sys, time, wave
 
@@ -534,7 +538,10 @@ def render_float(tl, t0, dt, count, chunk=2048, only_blocks=None, dtype=np.float
             win = window_log2_q30(s, N)
             gliding = s[S_LE0] > 0 and s[S_LP] != s[S_LPT]
             mg_const = mg_seg[0] == mg_seg[1] and np.all(tl.mg_at(np.array([a, b - 1])) == mg_seg[0])
-            lvl0 = (int(s[S_LP]) << 4) + (int(mg_seg[0]) << 4)
+            # the separable path's reference level: with MG only when MG is constant over the segment (RH002:
+            # a segment starting at MG mute, -2^31, would make amp0 integer 0, and the per-sample factor of a
+            # rising MG would then multiply 0)
+            lvl0 = (int(s[S_LP]) << 4) + ((int(mg_seg[0]) << 4) if mg_const else 0)
             amp0 = exp2_q131(win + lvl0).astype(float) / 2 ** 31
             top = (max(int(s[S_LP]), int(s[S_LPT])) << 4) + 0
             separable = int(win.max()) + top < 0
@@ -742,6 +749,25 @@ def selftest(cases=12, seed=1, verbose=True):
     lines.append(f"  render_exact vs the same chain on the presets {', '.join(names)} (up to 1,008 bins a sweep): "
                  f"{eq}/{tot} samples equal")
     ok_all &= ok4
+    # 4. a landing in a mute, MG rising after it (RH002; reports/lab_board.md D7): render_float against
+    #    render_exact, and render_exact against the reference chain
+    d = json.load(open(os.path.join(pre, "lab_t3_single.json")))
+    b0 = d["blocks"][0]
+    sl = [s32(x) for x in b0["slots"]]
+    sl[S_LP] = sl[S_LPT] = -3 << 26                      # low enough for render_float's separable path
+    tl = Timeline([Landing(1000, {b0["b"]: (FULL, sl, 3)}, 1 | b0["b"] << 4, 1)],
+                  [Master(1100, "mg_target", 0), Master(1100, "mg_rate", 1 << 21)],
+                  g_dip=12, mg0=-(1 << 31), mg_target0=-(1 << 31), g_ctrl0=d["master"]["g_ctrl"])
+    n_end = 5000
+    ref = _reference_pcm(tl, n_end)
+    L, R_, _, _ = render_exact(tl, tl.n_start, n_end)
+    e5 = all(tuple(x) == (l, r) for x, l, r in zip(ref, L.tolist(), R_.tolist()))
+    fL, fR = render_float(tl, tl.n_start, 1.0, n_end - tl.n_start)
+    d5 = max(float(np.max(np.abs(fL * 2 ** 23 - L))), float(np.max(np.abs(fR * 2 ** 23 - R_))))
+    ok5 = e5 and d5 <= 8.0 and int(np.abs(L).max()) > 0
+    lines.append(f"  a landing in a mute (MG -2^31), MG rising after it: render_exact = reference {e5}; "
+                 f"render_float max |difference| {d5:.3f} LSB (peak {int(np.abs(L).max())} LSB)")
+    ok_all &= ok5
     return ok_all, lines
 
 

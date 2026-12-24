@@ -1,0 +1,47 @@
+selftest: the session with T8's stereo part ...
+nominal, option B, T1 and T8 only (--takes T1,T8): option B, 149.0 s synthesized in 15 s
+  takes: T1 0.00 s, T8 60.01 s
+  coarse: 20 anchors, 20 kept, rms 0.08 samples, +20.03 ppm
+  fine 1: 23 anchors, 23 kept, residual rms 0.007 samples; correction -0.006 + -0.0243 ppm
+  fine 2: 23 anchors, 23 kept, residual rms 0.003 samples; correction -0.029 + -0.0045 ppm
+  alignment: T1 onset at recorder sample 1034126.71, clock +20.004 ppm, gain -3.19 dB, polarity +
+  -> ok: all within 0.1 of tolerance; clock error 0.0044 ppm, T1 onset error 0.033 samples (53 s)
+option B, T1 and T8 only, a chain like the board session's (no comb, -0.7 dB above 3 kHz, nothing above 22 kHz, floor -77.6 dBFS, right -0.046 dB and +0.3 samples): option B, 149.0 s synthesized in 12 s
+  takes: T1 0.00 s, T8 60.01 s
+  coarse: 20 anchors, 20 kept, rms 0.06 samples, +20.03 ppm
+  fine 1: 24 anchors, 24 kept, residual rms 0.016 samples; correction -0.039 + -0.0220 ppm
+  fine 2: 23 anchors, 23 kept, residual rms 0.002 samples; correction -0.036 + -0.0026 ppm
+  alignment: T1 onset at recorder sample 1034126.71, clock +20.001 ppm, gain -4.02 dB, polarity +
+  -> ok: all within 1 of tolerance; clock error 0.0006 ppm, T1 onset error 0.033 samples (36 s)
+mutant: right chirp +18 LSB instead of +9: option B, 149.0 s synthesized in 11 s
+  takes: T1 0.00 s, T8 60.01 s
+  coarse: 20 anchors, 20 kept, rms 0.08 samples, +20.03 ppm
+  fine 1: 24 anchors, 23 kept, residual rms 0.007 samples; correction -0.006 + -0.0244 ppm
+  fine 2: 24 anchors, 23 kept, residual rms 0.003 samples; correction -0.029 + -0.0045 ppm
+  alignment: T1 onset at recorder sample 1034126.71, clock +20.004 ppm, gain -3.21 dB, polarity +
+  -> ok: caught by: ['T8 stereo: largest |rho_rec - rho_replay|'] (45 s)
+mutant: right channel 400 samples late from step 4: option B, 149.0 s synthesized in 10 s
+  takes: T1 0.00 s, T8 60.01 s
+  coarse: 20 anchors, 20 kept, rms 0.08 samples, +20.03 ppm
+  fine 1: 24 anchors, 23 kept, residual rms 0.007 samples; correction -0.006 + -0.0243 ppm
+  fine 2: 24 anchors, 23 kept, residual rms 0.003 samples; correction -0.029 + -0.0045 ppm
+  alignment: T1 onset at recorder sample 1034126.71, clock +20.004 ppm, gain -3.21 dB, polarity +
+  -> ok: caught by: ['T8 stereo: largest |rho_rec - rho_replay|'] (45 s)
+mutant: mono recording (right = left): option B, 149.0 s synthesized in 12 s
+  takes: T1 0.00 s, T8 60.01 s
+  coarse: 20 anchors, 20 kept, rms 0.08 samples, +20.03 ppm
+  fine 1: 24 anchors, 23 kept, residual rms 0.007 samples; correction -0.006 + -0.0243 ppm
+  fine 2: 24 anchors, 23 kept, residual rms 0.003 samples; correction -0.029 + -0.0045 ppm
+  alignment: T1 onset at recorder sample 1034126.71, clock +20.004 ppm, gain -3.18 dB, polarity +
+  -> ok: caught by: ['T8 stereo: largest |rho_rec - rho_replay|'] (46 s)
+mutant: L and R exchanged from step 5: option B, 149.0 s synthesized in 12 s
+  takes: T1 0.00 s, T8 60.01 s
+  coarse: 5 anchors, 5 kept, rms 0.07 samples, +20.14 ppm
+  fine 1: 8 anchors, 8 kept, residual rms 0.006 samples; correction +0.312 + -0.0910 ppm
+  fine 2: 8 anchors, 8 kept, residual rms 0.002 samples; correction +0.057 + -0.0222 ppm
+  fine 3: 8 anchors, 8 kept, residual rms 0.001 samples; correction +0.028 + -0.0107 ppm
+  fine 4: 8 anchors, 8 kept, residual rms 0.001 samples; correction +0.015 + -0.0056 ppm
+  alignment: T1 onset at recorder sample 1034126.67, clock +20.006 ppm, gain -6.99 dB, polarity +
+  -> ok: caught by: ['T8 stereo: left envelope from step 5', 'T8 stereo: right envelope from step 5'] (56 s)
+selftest: PASS (368 s)
+exit 0
