@@ -81,6 +81,13 @@
 #                                          --takes, an anchor counts by the sharpness of its lag and the fit starts
 #                                          from the anchors that agree on a line; T1's
 #                                          right-left delay within half a period of its tone. No older tolerance or expected value changed.
+# 004 2026-12-24       Claude          Chg : T1 judged with its own delay (reports/lab_board.md D6, O1): the phase of
+#                                          the in-band product over T1's first 10 s, against the session's
+#                                          straight line, taken out before the carrier and the nulls (T1 only;
+#                                          T1_LOCAL). Self-test (--cases drift): a session whose recorder clock
+#                                          drifts beyond a straight line, judged at its tolerance, and the same
+#                                          without T1's delay, which must fail T1. No tolerance or expected value
+#                                          changed.
 # ============================================================================
 import argparse, copy, glob, json, math, os, sys, time, wave
 
@@ -225,6 +232,29 @@ def consensus(x, y, w, tol=2.0, ppm=300.0):
             if float(np.sum(w[m])) > best:
                 best, mask = float(np.sum(w[m])), m
     return mask
+
+
+T1_LOCAL = True                          # T1 judged in phase with its own delay (RH004); False: as in RH003
+
+
+def warp(x, kn, v, chunk=1 << 20):
+    """y[m] = x(m + d(m)), d piecewise linear through (kn, v): 8-point Lagrange interpolation (RH004)."""
+    y = np.empty(len(x))
+    taps = np.arange(-3, 5)
+    for c0 in range(0, len(x), chunk):
+        m = np.arange(c0, min(c0 + chunk, len(x)))
+        p = m + np.interp(m, kn, v)
+        i = np.floor(p).astype(np.int64)
+        f = p - i
+        acc = np.zeros(len(m))
+        for t in taps:
+            wt = np.ones(len(m))
+            for u in taps:
+                if u != t:
+                    wt *= (f - u) / (t - u)
+            acc += wt * x[np.clip(i + t, 0, len(x) - 1)]
+        y[c0:c0 + len(m)] = acc
+    return y
 
 
 def peak_refine(env, k_guess, search, half):
@@ -636,21 +666,44 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         # the chain's lines near the band (the comb's 1000 Hz is 0.06 Hz above the band's top bin), measured
         # in the residual of the recording against the replay over T1's first 12 s, and taken out
         mm0, mm1 = seg_m(n0, n0 + 12 * FS)
-        x_raw = X[mm0:mm1]
         ps = P2[mm0:mm1].astype(float)
         tt = np.arange(mm0, mm1) / FS
-        xs, lines = x_raw, []
-        for _ in range(4):                   # the gain and the lines, alternately (each biases the other)
-            g_t1 = float(np.dot(xs, ps) / np.dot(ps, ps))
-            lines = [c_ for c_ in comb_lines(x_raw - g_t1 * ps, mm0) if lo - 85 < c_[0] < hi + 85]
-            xs = x_raw.copy()
-            for f, amp, ph, t_ref in lines:
-                xs -= amp * np.cos(2 * np.pi * f * (tt - t_ref) + ph)
         m0, m1 = mm0 + int(0.01 * FS * b), mm0 + int(10 * FS * b)
-        # recording and replay through the same narrow band: the band's ringing (the main lobe's onset rings
-        # into the weak sidelobes) is common to both and cancels where they are compared
-        zx = analytic_band(xs, lo - 0.3, hi + 0.3, 0.6)[m0 - mm0:m1 - mm0]
+        # T1's own delay (RH004; reports/lab_board.md D6, O1): the session's straight line can leave T1, at the
+        # start, out of phase with the replay (2026-12-22: 10.24 samples, -77 deg), and both estimators below
+        # need the two in phase. The delay is the phase of the in-band product over the first 10 s (the main
+        # lobe weighs most), within half a period of the carrier of the line's; the recording is read that
+        # much later for T1 only. Repeated with the lines taken out, until it no longer moves.
+        d_t1 = 0.0
+        pad = 16
+        xpad = X[max(mm0 - pad, 0):mm1 + pad]
+        o_pad = mm0 - max(mm0 - pad, 0)
         zp = analytic_band(ps, lo - 0.3, hi + 0.3, 0.6)[m0 - mm0:m1 - mm0]
+
+        def t1_band(d):
+            """T1's recording read d samples later; the chain's lines near the band taken out; the band."""
+            x_raw = (warp(xpad, np.array([0.0, float(len(xpad))]), np.array([d, d]))
+                     if d else xpad)[o_pad:o_pad + (mm1 - mm0)]
+            xs, lines = x_raw, []
+            for _ in range(4):               # the gain and the lines, alternately (each biases the other)
+                g_t1 = float(np.dot(xs, ps) / np.dot(ps, ps))
+                lines = [c_ for c_ in comb_lines(x_raw - g_t1 * ps, mm0) if lo - 85 < c_[0] < hi + 85]
+                xs = x_raw.copy()
+                for f, amp, ph, t_ref in lines:
+                    xs -= amp * np.cos(2 * np.pi * f * (tt - t_ref) + ph)
+            # recording and replay through the same narrow band: the band's ringing (the main lobe's onset rings
+            # into the weak sidelobes) is common to both and cancels where they are compared
+            return x_raw, xs, lines, analytic_band(xs, lo - 0.3, hi + 0.3, 0.6)[m0 - mm0:m1 - mm0]
+
+        for it_d in range(6 if T1_LOCAL else 1):
+            x_raw, xs, lines, zx = t1_band(d_t1)
+            if not T1_LOCAL:
+                break
+            dd_ = -float(np.angle(np.sum(zx * np.conj(zp)))) / (2 * np.pi * e1["carrier_hz"] / b) * FS
+            d_t1 += dd_
+            if abs(dd_) < 0.005:
+                break
+        align["T1_local_delay_samples"] = d_t1
         # carrier: the phase slope of zx conj(zp), by lag products (tau = 2 s)
         qd = (zx * np.conj(zp))[::48]
         tau = 2 * FS // 48
@@ -660,7 +713,8 @@ def analyze(doc, XL, XR, option="B", E=None, bits=24, verbose=True, g_dip=R.G_DI
         fc = fc_rec * b
         rows.append(Row("T1", "carrier (Hz, board time)", e1["carrier_hz"], fc, TOL["T1 carrier Hz"], unit="Hz",
                         note=f"recorder time {fc_rec:.5f} Hz -> clock {(e1['carrier_hz'] / fc_rec - 1) * 1e6:+.2f} ppm "
-                             f"(session fit {(b - 1) * 1e6:+.2f} ppm)"))
+                             f"(session fit {(b - 1) * 1e6:+.2f} ppm); T1's own delay {d_t1:+.3f} samples "
+                             f"against the session's line, taken out (RH004)"))
         # nulls: zero crossings of the demodulated, de-rotated envelope (D(t) changes sign at each null), the
         # recording's against the replay's; the spacing is the replay's plus the drift between them
         t = np.arange(m0, m1)[::48] / FS
@@ -1148,12 +1202,13 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True, cases="all"):
     results, ok_all = [], True
 
     def run(name, tl_truth, option, d=None, expect=None, scale=0.1, mute_=None, n_r0=None, cnt=None, n_t1=None,
-            takes=ALL_TAKES, chain=None, post=None, must=None):
+            takes=ALL_TAKES, chain=None, post=None, must=None, drift=None):
         t1 = time.time()
         if n_r0 is None:                     # the base session
             d, mute_, n_r0, cnt = doc, mute, n_rec0, count
         XL, XR = S.synthesize(tl_truth, n_r0, cnt, ppm=20.0, mute=mute_, option=option, chain=chain,
-                              exact_windows=ebit if option == "A" else (), seed=int(rng.integers(1 << 30)))
+                              exact_windows=ebit if option == "A" else (), seed=int(rng.integers(1 << 30)),
+                              drift=drift)
         if post:
             XL, XR = post(XL, XR)
         log(f"{name}: option {option}, {cnt / FS:.1f} s synthesized in {time.time() - t1:.0f} s")
@@ -1165,11 +1220,18 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True, cases="all"):
             # the clock and the T1 onset recovered
             e_ppm = abs(al["ppm"] - (20.0 if option == "B" else 0.0))
             t1 = T_log["T1"] if n_t1 is None else n_t1
-            e_on = abs(al["take_onset_T1_sample"] - (t1 - n_r0) * (1 + (20e-6 if option == "B" else 0)))
+            m_t1 = (t1 - n_r0) * (1 + (20e-6 if option == "B" else 0))
+            if drift:                        # the recording's T1 is later by the drift there (RH004)
+                m_t1 += drift[0] * math.exp(-m_t1 / FS / drift[1])
+                e_ppm = 0.0                  # the line's slope takes the curve's mean slope: not the clock's
+                e_on_got = al["take_onset_T1_sample"] + al.get("T1_local_delay_samples", 0.0)
+                e_on_line = abs(al["take_onset_T1_sample"] - m_t1)
+            e_on = abs((e_on_got if drift else al["take_onset_T1_sample"]) - m_t1)
             passed = passed and e_ppm < 0.05 and e_on < 0.5
             outside = [f"{r.take} {r.feature}" for r in res["rows"] if not r.ok(scale)]
             what = (f"all within {scale:g} of tolerance" if not outside else f"outside {scale:g} of tolerance: {outside}") + \
-                f"; clock error {e_ppm:.4f} ppm, T1 onset error {e_on:.3f} samples"
+                f"; clock error {e_ppm:.4f} ppm, T1 onset error {e_on:.3f} samples" + \
+                (f" (with T1's own delay; the session's line alone: {e_on_line:.3f})" if drift else "")
         else:
             failing = [f"{r.take} {r.feature}" for r in res["rows"] if not r.ok()]
             hit = [f for f in failing if expect(f) and (must is None or must(f))]
@@ -1250,7 +1312,30 @@ def selftest(out_dir=None, free_s=60.0, seed=1, verbose=True, cases="all"):
             T3_, _, _ = find_takes(R.Timeline.from_log(d3), E)
             ok_all &= run(f"nominal, option B, {label}", tr3, "B", d=d3, mute_=(nb3("T0_on"), nb3("T0_off")), n_r0=r3,
                           cnt=int((nb3("end") + 3 * FS - r3) * (1 + 20e-6)), n_t1=T3_.get("T1"))
-    if cases != "base":
+    if cases in ("all", "drift"):
+        # RH004: the recorder's clock drifting beyond a straight line, about as on 2026-12-22 (T1 10.24 samples
+        # off the session's line): late by 14 exp(-t / 120 s) samples more. The nominal session, then the same
+        # with T1's own delay not taken out (T1_LOCAL False, as in RH003), which must fail T1 as the board did.
+        log("selftest: the session with a drifting recorder clock ...")
+        dd, bd, mk, _ = S.session(seed, free_s=free_s)
+        trd = bd.timeline()
+        nbd = lambda k: S.board_n_at(bd, mk[k])
+        S.patch_clip(dd, bd, trd, nbd("T1"), nbd("end") + FS)
+        rd = bd.n_base - int(rng.uniform(1.0, 4.0) * FS)
+        Td, _, _ = find_takes(R.Timeline.from_log(dd), E)
+        kwd = dict(d=dd, mute_=(nbd("T0_on"), nbd("T0_off")), n_r0=rd, cnt=int((nbd("end") + 3 * FS - rd) * (1 + 20e-6)),
+                   n_t1=Td.get("T1"), drift=(14.0, 120.0))
+        ok_all &= run("option B, the recorder's clock drifting (14 exp(-t / 120 s) samples beyond +20 ppm)",
+                      trd, "B", scale=1.0, **kwd)
+        global T1_LOCAL
+        T1_LOCAL = False
+        try:
+            ok_all &= run("the same without T1's own delay (the analysis of 2026-12-23): T1 must fail",
+                          trd, "B", expect=lambda f: f.startswith("T1"), **kwd)
+        finally:
+            T1_LOCAL = True
+        del trd, dd
+    if cases not in ("base", "drift"):
         log("selftest: the session with T8's stereo part ...")
 
         def stereo_session(**kw):
@@ -1349,7 +1434,7 @@ def main():
     ap.add_argument("--expected", help="expected_<date>.json (default: the newest in host_lab/)")
     ap.add_argument("--out", help="directory for analysis.md / .json (or the self-test's)")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--cases", choices=("all", "base", "stereo", "stereo-full", "stereo-short"), default="all",
+    ap.add_argument("--cases", choices=("all", "base", "drift", "stereo", "stereo-full", "stereo-short"), default="all",
                     help="the self-test's cases (parts may run side by side)")
     ap.add_argument("--takes", default=",".join(ALL_TAKES), help="the takes the session has, e.g. T1,T8")
     ap.add_argument("--g-dip", type=int, default=R.G_DIP_DEFAULT)

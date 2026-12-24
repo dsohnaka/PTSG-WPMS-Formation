@@ -1,0 +1,17 @@
+selftest: the session with a drifting recorder clock ...
+option B, the recorder's clock drifting (14 exp(-t / 120 s) samples beyond +20 ppm): option B, 446.7 s synthesized in 19 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 68 anchors, 41 kept, rms 0.35 samples, +19.75 ppm
+  fine 1: 56 anchors, 55 kept, residual rms 0.346 samples; correction -0.109 + -0.0002 ppm
+  fine 2: 56 anchors, 55 kept, residual rms 0.346 samples; correction -0.000 + +0.0000 ppm
+  alignment: T1 onset at recorder sample 1034131.54, clock +19.750 ppm, gain -3.13 dB, polarity +
+  -> ok: all within 1 of tolerance; clock error 0.0000 ppm, T1 onset error 0.013 samples (with T1's own delay; the session's line alone: 6.838) (63 s)
+the same without T1's own delay (the analysis of 2026-12-23): T1 must fail: option B, 446.7 s synthesized in 18 s
+  takes: T1 0.00 s, T2 60.07 s, T3 100.07 s, T3_seed 132.01 s, T4 164.07 s, T5 204.08 s, T6 244.08 s, T6_0 244.52 s, T6_1 264.52 s, T6_2 284.52 s, T6_3 304.52 s, T7 324.59 s, T8 356.53 s
+  coarse: 69 anchors, 44 kept, rms 0.36 samples, +19.75 ppm
+  fine 1: 56 anchors, 55 kept, residual rms 0.347 samples; correction -0.125 + -0.0014 ppm
+  fine 2: 56 anchors, 55 kept, residual rms 0.347 samples; correction +0.000 + -0.0000 ppm
+  alignment: T1 onset at recorder sample 1034131.54, clock +19.751 ppm, gain -3.13 dB, polarity +
+  -> ok: caught by: ['T1 carrier (Hz, board time)', 'T1 envelope null spacing (ms, board time)'] (33 s)
+selftest: PASS (219 s)
+exit 0

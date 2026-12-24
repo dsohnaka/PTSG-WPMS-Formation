@@ -1,0 +1,4753 @@
+{
+ "result": "PASS",
+ "cases": [
+  {
+   "name": "nominal, option B (+20 ppm, offset, comb -57 dBFS, noise -80 dBFS)",
+   "ok": true,
+   "what": "all within 0.1 of tolerance; clock error 0.0004 ppm, T1 onset error 0.001 samples",
+   "analysis": {
+    "option": "B",
+    "verdict": "PASS",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -47.03715649917611,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 21 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694495228362,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 1.3944761803941219e-05,
+      "ok": true,
+      "note": "recorder time 997.94949 Hz -> clock +20.01 ppm (session fit +20.00 ppm); T1's own delay +0.001 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62385428456182,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 2.9643594331218992e-05,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift +0.03 +- 0.52 us per null; offset -3 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": -0.0001385883005955435,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.10, R -3.10 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 5.750608620111805e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 0.9997, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.147742864503,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.012009162202957668,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.163170096817,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.003418070111365523,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.143090436528,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.016661590178046026,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.010 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.156365666191,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.003386360514923581,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.003 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.154855940938,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.004896085767541081,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.14245597078,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.017296055926635745,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.013 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.158622756435,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0011292702711216407,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.001 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.150796085312,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.008955941393651301,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.006 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999426793251625,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 5.732067483754655e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999426501829416,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 5.734981705840525e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": 0.00012420230905263452,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0002156266725990008,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.255430012797028,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.01010110551499821,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.9997283639300605,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0043016130493498395,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 3999.999897308413,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00010269158701703418,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9987496060806249,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0012503939193750924,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.998749483085552,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0012505169144479966,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.0199250045571,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.0001458220449279679,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.1119962187824,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 3.338170735389667e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.072075228207,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 9.715030550028203e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.8514718213634,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.586787492044664e-05,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999674534639877,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.2546536012256766e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999674631135117,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.253688648829911e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 22826074
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1034126.6813064171,
+     "ppm": 19.999559547789758,
+     "a": -4678391.564257542,
+     "b": 1.0000199995595478,
+     "polarity": 1,
+     "gain_db": -3.0974635856982373,
+     "gain_right_db": -3.0974612756607756,
+     "anchors": 56,
+     "residual_rms_samples": 0.02948259247572406,
+     "take_onset_T1_sample": 1034126.6813064171,
+     "T1_local_delay_samples": 0.0005318864491150379
+    },
+    "T0": {
+     "start_s": 15.98,
+     "length_s": 5.0,
+     "rms_dbfs": -47.03715649917611,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1000.0019,
+       "dbfs": -58.2
+      },
+      {
+       "f_hz": 995.8958,
+       "dbfs": -75.5
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 81,
+      "exact": 81,
+      "clock_us_per_sample": 20.832564462282704,
+      "fit_points": 81,
+      "fit_rms_samples": 3.4275878894469507,
+      "fit": [
+       0.048001771544280925,
+       4799983.961408713
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 35.39507746696472
+   }
+  },
+  {
+   "name": "nominal, option A (the board's PCM, E-BIT)",
+   "ok": true,
+   "what": "all within 0.1 of tolerance; clock error 0.0000 ppm, T1 onset error 0.000 samples",
+   "analysis": {
+    "option": "A",
+    "verdict": "PASS",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -240.0,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 0 lines"
+     },
+     {
+      "take": "T0",
+      "feature": "WPMS output exactly 0 (C4-D6)",
+      "expected": true,
+      "measured": true,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694634716446,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 4.0466829887009226e-09,
+      "ok": true,
+      "note": "recorder time 997.96946 Hz -> clock -0.00 ppm (session fit +0.00 ppm); T1's own delay -0.000 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62382458600032,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 5.4967159712759894e-08,
+      "ok": true,
+      "note": "0 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -0.00 +- 0.00 us per null; offset -0 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": 0.0,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -0.00, R -0.00 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 9.624800679150061e-06,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 1.0000, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159769228338,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 1.720163163554389e-05,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159935085809,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00018305910271010362,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159916403509,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00016437680278613698,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159843720614,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 9.16939079615986e-05,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15966931324,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 8.271346632682253e-05,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159800914622,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 4.8887915909290314e-05,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15973496466,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 1.706204602669459e-05,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159765888759,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 1.3862052583135664e-05,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.000 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999999999999958,
+      "tol": 0.99,
+      "kind": "min",
+      "unit": "",
+      "err": 4.218847493575595e-15,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999999999999958,
+      "tol": 0.99,
+      "kind": "min",
+      "unit": "",
+      "err": 4.218847493575595e-15,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": -2.2665713359515394e-06,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 8.915779221041475e-05,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.254290106332043,
+      "tol": 0.2,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.008961199050013136,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.995617839211981,
+      "tol": 0.2,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0001910883312703504,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 4000.000001976389,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 1.976388830371434e-06,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999999999862031,
+      "tol": 0.99,
+      "kind": "min",
+      "unit": "",
+      "err": 1.3796852549319283e-11,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999999999862031,
+      "tol": 0.99,
+      "kind": "min",
+      "unit": "",
+      "err": 1.3796852549319283e-11,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.019370778852,
+      "tol": 0.5,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 1.939042260090673e-08,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.11186271930336,
+      "tol": 0.5,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 1.616848877006305e-08,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.07248338147735,
+      "tol": 0.5,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 1.2276335503713653e-08,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.85165911651967,
+      "tol": 0.5,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 1.6736971808484213e-07,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999798345430442,
+      "tol": 0.99,
+      "kind": "min",
+      "unit": "",
+      "err": 2.0165456955822947e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999798345430442,
+      "tol": 0.99,
+      "kind": "min",
+      "unit": "",
+      "err": 2.0165456955822947e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     },
+     {
+      "take": "T8",
+      "feature": "E-BIT: 8 windows of 0.25 s at take start + 2 s, both channels",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "192000 samples compared (24-bit capture)"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 22826074
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1034106.0,
+     "ppm": 0.0,
+     "a": -4678298.0,
+     "b": 1.0,
+     "polarity": 1,
+     "gain_db": -0.0003042173267493307,
+     "gain_right_db": -0.0003042173267493307,
+     "anchors": 68,
+     "residual_rms_samples": 0.016327701310941647,
+     "take_onset_T1_sample": 1034106.0,
+     "T1_local_delay_samples": -1.5132420246153026e-08
+    },
+    "T0": {
+     "start_s": 5.55,
+     "length_s": 5.0,
+     "rms_dbfs": -240.0,
+     "zero": true,
+     "lines": []
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 81,
+      "exact": 81,
+      "clock_us_per_sample": 20.832564462282704,
+      "fit_points": 81,
+      "fit_rms_samples": 3.4275878894469507,
+      "fit": [
+       0.048001771544280925,
+       4799983.961408713
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 36.322866916656494
+   }
+  },
+  {
+   "name": "mutant: tau_B +50 ms",
+   "ok": true,
+   "what": "caught by: [\"T4 B's pulse after A's (ms)\"]",
+   "analysis": {
+    "option": "B",
+    "verdict": "FAIL",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -46.99897113173962,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 20 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694308741274,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 3.2593470564279414e-05,
+      "ok": true,
+      "note": "recorder time 997.94947 Hz -> clock +20.03 ppm (session fit +20.00 ppm); T1's own delay -0.015 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62369268983556,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00013195113191954988,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -0.13 +- 0.42 us per null; offset -3 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": -0.000356981958156144,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.47, R -3.47 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 2.3614454668635177e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 0.9997, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15939238276,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0003596439455577638,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.174349752404,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.01459772569796769,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.013 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.153585600377,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00616642632849107,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.006 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.166650688305,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.006898661598825129,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.151961895432,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.007790131274305168,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.004 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.160556161665,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0008041349592531333,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.156256782622,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0034952440837514587,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.003 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.17218062752,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.012428600814018864,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999282311124161,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 7.176888758386735e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999282152243804,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 7.178477561964325e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": 6.231305953008359e-06,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 9.765566949937465e-05,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.25558335092082,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.010254443638789468,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.997825970873329,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0023992199926183844,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 4049.999707364719,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 49.99970736471914,
+      "ok": false,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.998951094616178,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.001048905383821963,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9989516152313498,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0010483847686502124,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.019569565743,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 5.2290282770428576e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.1120109760356,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 3.7069989211602206e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.0726636155454,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.291774509113111e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.85061511409634,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.00025643780853235043,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999641150207991,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.588497920092859e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999640943442987,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.590565570132931e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 22826074
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1034126.6969974209,
+     "ppm": 19.998658645103973,
+     "a": -4678391.543420218,
+     "b": 1.000019998658645,
+     "polarity": 1,
+     "gain_db": -3.4696926229293723,
+     "gain_right_db": -3.469688075700707,
+     "anchors": 55,
+     "residual_rms_samples": 0.022225673461332772,
+     "take_onset_T1_sample": 1034126.6969974209,
+     "T1_local_delay_samples": -0.015026702723088935
+    },
+    "T0": {
+     "start_s": 12.79,
+     "length_s": 5.0,
+     "rms_dbfs": -46.99897113173962,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 999.9999,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2499.9999,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 81,
+      "exact": 81,
+      "clock_us_per_sample": 20.832564462282704,
+      "fit_points": 81,
+      "fit_rms_samples": 3.4275878894469507,
+      "fit": [
+       0.048001771544280925,
+       4799983.961408713
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 40.64189600944519
+   }
+  },
+  {
+   "name": "mutant: crest +2 dB (Schroeder phases x 0.62)",
+   "ok": true,
+   "what": "caught by: ['T3 crest factor, Schroeder (dB)']",
+   "analysis": {
+    "option": "B",
+    "verdict": "FAIL",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -46.99866844577472,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 20 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694723968503,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 8.92925231710251e-06,
+      "ok": true,
+      "note": "recorder time 997.94951 Hz -> clock +19.99 ppm (session fit +20.00 ppm); T1's own delay +0.004 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.6233262128645,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0004984281029862814,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -0.50 +- 0.49 us per null; offset -5 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": 0.00044655515883818,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.27, R -3.27 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 3.4854903117142704e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 0.9996, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.165468476045,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.005716449339161045,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.005 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.159003576988,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.000748449718230404,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.152446351454,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00730567525170045,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.154993868511,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.004758158194817952,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.003 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.153492734687,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.006259292018512497,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.006 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15145427057,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.008297756136016687,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.005 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.157810681632,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0019413450736465165,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.164844407867,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00509238116137567,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9998212549236861,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.00017874507631387981,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9998207821985146,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.00017921780148544286,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": 0.00013265411656959714,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.00022407848011596343,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.255852478123877,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.01052357084184763,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 8.002243669319235,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 2.006816918438524,
+      "ok": false,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 3999.9996290551394,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00037094486060595955,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9988888734330686,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.001111126566931353,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9988891617317652,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0011108382682347706,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.0196387611516,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 7.049867263297926e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.11196475294685,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 2.5517447777012592e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.07239435050735,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 2.1181915987877886e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.8530113340354,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.00033252868314459505,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999598372475333,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 4.0162752466654794e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999598100380814,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 4.0189961918568606e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 22826074
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1034126.6788560161,
+     "ppm": 20.000224554284074,
+     "a": -4678391.570506728,
+     "b": 1.0000200002245543,
+     "polarity": 1,
+     "gain_db": -3.2664268281555984,
+     "gain_right_db": -3.266410842516394,
+     "anchors": 43,
+     "residual_rms_samples": 0.028421097689063094,
+     "take_onset_T1_sample": 1034126.6788560161,
+     "T1_local_delay_samples": 0.003811364220375766
+    },
+    "T0": {
+     "start_s": 9.66,
+     "length_s": 5.0,
+     "rms_dbfs": -46.99866844577472,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 81,
+      "exact": 81,
+      "clock_us_per_sample": 20.832564462282704,
+      "fit_points": 81,
+      "fit_rms_samples": 3.4275878894469507,
+      "fit": [
+       0.048001771544280925,
+       4799983.961408713
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 34.992262840270996
+   }
+  },
+  {
+   "name": "mutant: centroid +5 % (T6: OM0, OMD1 x 1.05)",
+   "ok": true,
+   "what": "caught by: ['T6 centroid, p = 0', 'T6 centroid, p = 0.5', 'T6 centroid, p = 1', 'T6 centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2']",
+   "analysis": {
+    "option": "B",
+    "verdict": "FAIL",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -47.01553462370771,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 21 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694653621713,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 1.8945733017972088e-06,
+      "ok": true,
+      "note": "recorder time 997.94951 Hz -> clock +20.00 ppm (session fit +20.00 ppm); T1's own delay -0.015 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62276942861925,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0010552123482341358,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -1.06 +- 0.37 us per null; offset +4 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": 2.012393967598669e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.34, R -3.34 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": -3.2107035196010626e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "-0.00 us; correlation 0.9997, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.158317241874,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0014347848318720935,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15510246286,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.004649563845305238,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.003 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15022530963,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.009526717076369096,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.169378995997,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0096269692912756,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.010 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.164885001856,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.005132975149535923,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.004 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.145117466109,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.014634560597187374,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.168004970425,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.008252943718616734,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.158508013275,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0012440134305506945,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.003 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999286717707185,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 7.132822928146432e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999286798016889,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 7.132019831113112e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": -4.92537617446942e-06,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 8.649898737189687e-05,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.255674703072778,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.010345795790748014,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.999816437871168,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0043896869904571645,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 3999.999340061635,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0006599383650609525,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.998884676165983,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0011153238340170235,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.998884270043107,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.001115729956893019,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 399.0165980025222,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.999015473175539,
+      "ok": false,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 418.6242558321515,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.62680437783487,
+      "ok": false,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 432.72863483893326,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 3.0128494512899895,
+      "ok": false,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 396.319100091469,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 2.5887957258436622,
+      "ok": false,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999676165258051,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.238347419487475e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999676207815463,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.2379218453670866e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 22826074
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1034126.6969838217,
+     "ppm": 19.99894985549311,
+     "a": -4678391.545097329,
+     "b": 1.0000199989498555,
+     "polarity": 1,
+     "gain_db": -3.344892091765317,
+     "gain_right_db": -3.3449209726250766,
+     "anchors": 51,
+     "residual_rms_samples": 0.019383218362706123,
+     "take_onset_T1_sample": 1034126.6969838217,
+     "T1_local_delay_samples": -0.014660927642964167
+    },
+    "T0": {
+     "start_s": 15.41,
+     "length_s": 5.0,
+     "rms_dbfs": -47.01553462370771,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4499.9999,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1000.0106,
+       "dbfs": -57.5
+      },
+      {
+       "f_hz": 996.3284,
+       "dbfs": -82.5
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 81,
+      "exact": 81,
+      "clock_us_per_sample": 20.832564462282704,
+      "fit_points": 81,
+      "fit_rms_samples": 3.4275878894469507,
+      "fit": [
+       0.048001771544280925,
+       4799983.961408713
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 41.488959312438965
+   }
+  },
+  {
+   "name": "mutant: period +11.45 ms (T2: OMD1 5592 -> 5588)",
+   "ok": true,
+   "what": "caught by: ['T2 block 0 (261.6 Hz) lobe period (ms)', 'T2 block 1 (329.6 Hz) lobe period (ms)', 'T2 block 2 (392.0 Hz) lobe period (ms)', 'T2 block 3 (523.3 Hz) lobe period (ms)', 'T2 block 4 (659.3 Hz) lobe period (ms)', 'T2 block 5 (784.0 Hz) lobe period (ms)', 'T2 block 6 (1046.5 Hz) lobe period (ms)', 'T2 block 7 (130.8 Hz) lobe period (ms)']",
+   "analysis": {
+    "option": "B",
+    "verdict": "FAIL",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -47.036003841186755,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 21 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694862920309,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 2.282443290368974e-05,
+      "ok": true,
+      "note": "recorder time 997.94953 Hz -> clock +19.98 ppm (session fit +20.00 ppm); T1's own delay +0.004 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62370824831658,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00011639265090934714,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -0.12 +- 0.55 us per null; offset -7 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": -0.0004180325784872707,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.12, R -3.12 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 9.790517439016415e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 0.9997, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.607552878848,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.447800852141881,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.905 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.605425394753,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.44567336804721,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.905 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.609139786293,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.449387759586898,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.902 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.620982354405,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.461230327699013,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.913 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.621230674142,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.461478647435797,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.913 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.619753455852,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.46000142914636,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.909 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.611128237608,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.451376210901799,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.902 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16012.604957578675,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 11.445205551968684,
+      "ok": false,
+      "note": "2 lobes; peak vs replay max 22.901 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9884734228886559,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.011526577111344083,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9884726163921133,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.011527383607886743,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": -0.00013377912678436132,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 4.235476323799503e-05,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.25547386231086,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.010144955028831504,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.996664076914421,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0012373260337099623,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 3999.999658727148,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0003412728519833763,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9986530773507968,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0013469226492032194,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9986525490437733,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0013474509562266812,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.0188339714246,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.0001412773021458591,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.1118433553091,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.8234766403254525e-06,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.07265280285316,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.034373877193076e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.85089311423405,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.0001881082019150604,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1745 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999650788620599,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.492113794012486e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999650817985591,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 3.491820144085889e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 22826074
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1034126.6786216078,
+     "ppm": 20.00035049132265,
+     "a": -4678391.57146054,
+     "b": 1.0000200003504913,
+     "polarity": 1,
+     "gain_db": -3.119566887751175,
+     "gain_right_db": -3.1195802591752493,
+     "anchors": 55,
+     "residual_rms_samples": 0.030912281881530442,
+     "take_onset_T1_sample": 1034126.6786216078,
+     "T1_local_delay_samples": 0.003520303300973667
+    },
+    "T0": {
+     "start_s": 16.01,
+     "length_s": 5.0,
+     "rms_dbfs": -47.036003841186755,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 999.9966,
+       "dbfs": -58.2
+      },
+      {
+       "f_hz": 995.8994,
+       "dbfs": -74.9
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 81,
+      "exact": 81,
+      "clock_us_per_sample": 20.832564462282704,
+      "fit_points": 81,
+      "fit_rms_samples": 3.4275878894469507,
+      "fit": [
+       0.048001771544280925,
+       4799983.961408713
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 34.51182246208191
+   }
+  },
+  {
+   "name": "mutant: a missing take (T4 not played)",
+   "ok": true,
+   "what": "caught by: ['T4 T4: found in the log']",
+   "analysis": {
+    "option": "B",
+    "verdict": "FAIL",
+    "rows": [
+     {
+      "take": "T4",
+      "feature": "T4: found in the log",
+      "expected": "present",
+      "measured": "missing",
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 1,
+      "ok": false,
+      "note": ""
+     },
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -46.99841291886419,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 20 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694594031401,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 4.0644578120918595e-06,
+      "ok": true,
+      "note": "recorder time 997.94950 Hz -> clock +20.00 ppm (session fit +20.00 ppm); T1's own delay -0.007 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.623214705436,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0006099355314859167,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -0.61 +- 0.50 us per null; offset +1 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": -0.000987863784558396,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.10, R -3.10 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 0.00030904941663376806,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.01 us; correlation 0.9997, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.144692348504,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.015059678202305804,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.010 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.149645484986,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.010106541720233508,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.17289655455,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.013144527843905962,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.010 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.161836066956,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0020840402503381483,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.001 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.164658322125,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.004906295418550144,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.013 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.16123163184,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.001479605134591111,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.005 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.165682145796,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.00593011909040797,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.006 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15920470671,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0005473199962580111,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.001 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9998253032629347,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0001746967370652719,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9998251942706651,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.00017480572933492589,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": -3.0436161992497546e-05,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 6.098820155386875e-05,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.254039630972702,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.008710723690672495,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.996386853844555,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.0009601029638446335,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9989744224319103,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0010255775680897417,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9989748146709998,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0010251853290002,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.0195496599885,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 4.705219334155686e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.1119575092577,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 2.3707031782116417e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.0726322785569,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 3.545784477143599e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.8518659325885,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 5.100065614271898e-05,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1585 reads, 0 within the host-time error of the first clip skipped; first clip L 300.529 s, R 300.529 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None; G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); G 9: ind -3.06 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 300.529 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1585 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9997626773281278,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.00023732267187215328,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9997629579058066,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.00023704209419339595,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T5": 13588058,
+     "T6": 15508018,
+     "T6_0": 15529027,
+     "T6_1": 16489118,
+     "T6_2": 17449165,
+     "T6_3": 18409257,
+     "T7": 19372168,
+     "T8": 20905821
+    },
+    "missing": [
+     "T4"
+    ],
+    "alignment": {
+     "offset_samples": 1005327.1121181184,
+     "ppm": 19.999648341428866,
+     "a": -4707191.133953066,
+     "b": 1.0000199996483414,
+     "polarity": 1,
+     "gain_db": -3.0982460765628788,
+     "gain_right_db": -3.0982311928833166,
+     "anchors": 61,
+     "residual_rms_samples": 0.051684847110429824,
+     "take_onset_T1_sample": 1005327.1121181184,
+     "T1_local_delay_samples": -0.007253608802306735
+    },
+    "T0": {
+     "start_s": 8.83,
+     "length_s": 5.0,
+     "rms_dbfs": -46.99841291886419,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 87,
+      "exact": 87,
+      "clock_us_per_sample": 20.832564233420882,
+      "fit_points": 87,
+      "fit_rms_samples": 3.3685289531431435,
+      "fit": [
+       0.048001772071617495,
+       4799984.134493436
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 51.54735469818115
+   }
+  },
+  {
+   "name": "nominal, option B, a T6 hold followed by intermediate Raw settings",
+   "ok": true,
+   "what": "all within 0.1 of tolerance; clock error 0.0005 ppm, T1 onset error 0.003 samples",
+   "analysis": {
+    "option": "B",
+    "verdict": "PASS",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -47.03312341327707,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 21 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694796021885,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 1.613459050986421e-05,
+      "ok": true,
+      "note": "recorder time 997.94952 Hz -> clock +19.98 ppm (session fit +20.00 ppm); T1's own delay +0.002 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62431616136914,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0004915204016526786,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift +0.49 +- 0.38 us per null; offset -2 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": 0.0007202015670291217,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.10, R -3.10 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 2.0236692011902236e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 0.9997, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.161159441039,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0014074143327889033,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.002 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.16258698006,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0028349533531581983,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.003 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.161332863405,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0015808366988494527,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.158047614439,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0017044122669176431,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.004 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.169466349409,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.009714322703075595,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.009 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.169386924004,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.009634897298383294,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.009 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.153142499505,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.006609527201362653,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.005 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.171432100335,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.011680073628667742,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9998103496718687,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.00018965032813134108,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9998101343676339,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0001898656323661152,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": -0.00014898945261165863,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 5.756508906529234e-05,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.25520475469629,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.009875847414260619,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.999125853729396,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.003699102848685243,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 4000.000527764968,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0005277649679555907,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9985953392251787,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0014046607748212647,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9985957293541555,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0014042706458444743,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.01906371761123,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 8.082086118132992e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.1118144705632,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 1.2042644215171094e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.0720604930302,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.0001006580755524844,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.85160179708953,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 1.392116327769699e-05,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1843 reads, 0 within the host-time error of the first clip skipped; first clip L 364.528 s, R 364.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 364.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1843 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999865613814757,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 1.3438618524319601e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999865587899676,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 1.344121003243881e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 21481620,
+     "T7": 22444706,
+     "T8": 23978327
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1079614.5889048204,
+     "ppm": 20.00049894790301,
+     "a": -4632903.662025372,
+     "b": 1.000020000498948,
+     "polarity": 1,
+     "gain_db": -3.0987293081124836,
+     "gain_right_db": -3.098745805253732,
+     "anchors": 72,
+     "residual_rms_samples": 0.029066301109926827,
+     "take_onset_T1_sample": 1079614.5889048204,
+     "T1_local_delay_samples": 0.00194885576095713
+    },
+    "T0": {
+     "start_s": 16.95,
+     "length_s": 5.0,
+     "rms_dbfs": -47.03312341327707,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0001,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 999.9926,
+       "dbfs": -58.1
+      },
+      {
+       "f_hz": 995.8955,
+       "dbfs": -75.4
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 75,
+      "exact": 75,
+      "clock_us_per_sample": 20.83256513665236,
+      "fit_points": 75,
+      "fit_rms_samples": 3.4196013799251834,
+      "fit": [
+       0.0480017699904186,
+       4799984.217234212
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 41.991734743118286
+   }
+  },
+  {
+   "name": "nominal, option B, T7 back to G = 9 after the first clip",
+   "ok": true,
+   "what": "all within 0.1 of tolerance; clock error 0.0010 ppm, T1 onset error 0.012 samples",
+   "analysis": {
+    "option": "B",
+    "verdict": "PASS",
+    "rows": [
+     {
+      "take": "T0",
+      "feature": "floor RMS (recorder dBFS)",
+      "expected": null,
+      "measured": -46.998779006284614,
+      "tol": null,
+      "kind": "info",
+      "unit": "dBFS",
+      "err": null,
+      "ok": true,
+      "note": "quietest 5.0 s before T1; 20 lines"
+     },
+     {
+      "take": "T1",
+      "feature": "carrier (Hz, board time)",
+      "expected": 997.969463467598,
+      "measured": 997.9694685765165,
+      "tol": 0.02,
+      "kind": "abs",
+      "unit": "Hz",
+      "err": 5.1089185717501095e-06,
+      "ok": true,
+      "note": "recorder time 997.94951 Hz -> clock +19.99 ppm (session fit +20.00 ppm); T1's own delay -0.012 samples against the session's line, taken out (RH004)"
+     },
+     {
+      "take": "T1",
+      "feature": "envelope null spacing (ms, board time)",
+      "expected": 253.62382464096748,
+      "measured": 253.62374280325233,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 8.18377151574623e-05,
+      "ok": true,
+      "note": "1 chain line(s) near the band taken out; 39 nulls in the first 10 s against the replay's; drift -0.08 +- 0.41 us per null; offset +5 us"
+     },
+     {
+      "take": "T1",
+      "feature": "main lobe period (s)",
+      "expected": 255.65281523809523,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "shown, not measured in 60 s"
+     },
+     {
+      "take": "T1",
+      "feature": "right / left gain (dB)",
+      "expected": null,
+      "measured": -0.00033400087721036087,
+      "tol": null,
+      "kind": "info",
+      "unit": "dB",
+      "err": null,
+      "ok": true,
+      "note": "each against the replay over T1's 0.5 ... 10 s; session gains L -3.10, R -3.10 dB"
+     },
+     {
+      "take": "T1",
+      "feature": "right - left delay (samples)",
+      "expected": null,
+      "measured": 4.7578149442543956e-05,
+      "tol": null,
+      "kind": "info",
+      "unit": "samples",
+      "err": null,
+      "ok": true,
+      "note": "+0.00 us; correlation 0.9996, polarity +"
+     },
+     {
+      "take": "T2",
+      "feature": "block 0 (261.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.150356920163,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.009395106542797294,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.009 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 1 (329.6 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15063361045,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.009118416255660122,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 2 (392.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.165704756602,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.005952729896307574,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 3 (523.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.155222541882,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.004529484824161045,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 4 (659.3 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.15387112092,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.005880905786398216,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.006 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 5 (784.0 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.167845906708,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.008093880001979414,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.004 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 6 (1046.5 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.162887325734,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0031352990281448,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.007 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "block 7 (130.8 Hz) lobe period (ms)",
+      "expected": 16001.159752026706,
+      "measured": 16001.171682965889,
+      "tol": 5.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.01193093918300292,
+      "ok": true,
+      "note": "2 lobes; peak vs replay max 0.008 ms"
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999399306507307,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 6.0069349269276096e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T2",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999399312568527,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 6.006874314734567e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "RMS change, zero -> Schroeder (dB)",
+      "expected": -9.14243635463663e-05,
+      "measured": 7.631543792996354e-05,
+      "tol": 0.5,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.00016773980147632983,
+      "ok": true,
+      "note": "zero 7 periods, Schroeder 7 periods"
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, zero phases (dB)",
+      "expected": 26.24532890728203,
+      "measured": 26.254560935987115,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.009232028705085327,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T3",
+      "feature": "crest factor, Schroeder (dB)",
+      "expected": 5.995426750880711,
+      "measured": 5.997962004390828,
+      "tol": 1.0,
+      "kind": "abs",
+      "unit": "dB",
+      "err": 0.002535253510117741,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T4",
+      "feature": "B's pulse after A's (ms)",
+      "expected": 4000.0,
+      "measured": 4000.0011378049576,
+      "tol": 10.0,
+      "kind": "abs",
+      "unit": "ms",
+      "err": 0.0011378049575796467,
+      "ok": true,
+      "note": "tau_B - tau_A 4000.000 ms + first played sweeps +0.000 ms (log); 2 pairs; replay 4000.000 ms"
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9988081296578825,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.0011918703421175403,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T5",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9988083820783363,
+      "tol": 0.9,
+      "kind": "min",
+      "unit": "",
+      "err": 0.001191617921663668,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0",
+      "expected": 380.0193708525394,
+      "measured": 380.01858952532444,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.0002056019442364665,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 0.5",
+      "expected": 400.1118626546113,
+      "measured": 400.11137032803384,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.0001230472333801913,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, p = 1",
+      "expected": 420.07248332990787,
+      "measured": 420.07270000163794,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 5.157960558666019e-05,
+      "ok": true,
+      "note": "4 periods, 20.0 s held"
+     },
+     {
+      "take": "T6",
+      "feature": "centroid, Raw: start 0 dB, slope -0.4 dB/bin, curvature +0.0035 dB/bin\u00b2",
+      "expected": 406.8516584355732,
+      "measured": 406.8500295841067,
+      "tol": 2.0,
+      "kind": "rel%",
+      "unit": "Hz",
+      "err": 0.00040035512519631666,
+      "ok": true,
+      "note": "4 periods, 20.1 s held"
+     },
+     {
+      "take": "T7",
+      "feature": "every CLIP read = the replay's sticky clip",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1793 reads, 0 within the host-time error of the first clip skipped; first clip L 340.528 s, R 340.528 s after T1"
+     },
+     {
+      "take": "T7",
+      "feature": "CLIP 0 while the indicator < 0 dBFS",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "G 9: ind -3.06 dBFS, CLIP 0; G 8: ind +2.96 dBFS, CLIP 0; G 7: ind +8.98 dBFS, CLIP None (after the first predicted clip: not judged); G 6: ind +15.00 dBFS, CLIP None (after the first predicted clip: not judged); G 9: ind -3.06 dBFS, CLIP None (after the first predicted clip: not judged); first predicted clip 340.528 s after T1"
+     },
+     {
+      "take": "T8",
+      "feature": "REJECT[0] since connect",
+      "expected": 0,
+      "measured": 0,
+      "tol": null,
+      "kind": "exact",
+      "unit": "",
+      "err": 0,
+      "ok": true,
+      "note": "1793 reads"
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999394939280475,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 6.050607195251523e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "envelope correlation, right (10 ms RMS)",
+      "expected": 1.0,
+      "measured": 0.9999394172922897,
+      "tol": 0.95,
+      "kind": "min",
+      "unit": "",
+      "err": 6.058270771025498e-05,
+      "ok": true,
+      "note": ""
+     },
+     {
+      "take": "T8",
+      "feature": "stereo part",
+      "expected": null,
+      "measured": null,
+      "tol": null,
+      "kind": "info",
+      "unit": "",
+      "err": null,
+      "ok": true,
+      "note": "not played"
+     }
+    ],
+    "takes": {
+     "T1": 5712404,
+     "T2": 8595734,
+     "T3": 10515728,
+     "T3_seed": 12049020,
+     "T4": 13587686,
+     "T5": 15508095,
+     "T6": 17428217,
+     "T6_0": 17449299,
+     "T6_1": 18409349,
+     "T6_2": 19369457,
+     "T6_3": 20329553,
+     "T7": 21292827,
+     "T8": 23209881
+    },
+    "missing": [],
+    "alignment": {
+     "offset_samples": 1019348.398177023,
+     "ppm": 19.999022393912824,
+     "a": -4693169.844318496,
+     "b": 1.000019999022394,
+     "polarity": 1,
+     "gain_db": -3.1011971288390656,
+     "gain_right_db": -3.1012333971540276,
+     "anchors": 55,
+     "residual_rms_samples": 0.025686689283024332,
+     "take_onset_T1_sample": 1019348.398177023,
+     "T1_local_delay_samples": -0.011572696999271482
+    },
+    "T0": {
+     "start_s": 11.92,
+     "length_s": 5.0,
+     "rms_dbfs": -46.998779006284614,
+     "zero": false,
+     "lines": [
+      {
+       "f_hz": 1000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 5000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3000.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 2500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 500.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 750.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 3250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 1250.0,
+       "dbfs": -57.0
+      },
+      {
+       "f_hz": 4000.0,
+       "dbfs": -57.0
+      }
+     ]
+    },
+    "stereo": [],
+    "notes": [],
+    "timeline": {
+     "info": {
+      "origin": true,
+      "origin_steps": 0,
+      "unknown_reads": 0,
+      "gos": 88,
+      "exact": 88,
+      "clock_us_per_sample": 20.83256432710095,
+      "fit_points": 88,
+      "fit_rms_samples": 3.346512495615893,
+      "fit": [
+       0.04800177185576268,
+       4799983.890843829
+      ]
+     },
+     "problems": []
+    },
+    "seconds": 57.2857825756073
+   }
+  }
+ ]
+}
