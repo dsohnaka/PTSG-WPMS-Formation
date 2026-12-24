@@ -169,7 +169,7 @@ No MP4 was made.
 | Header | PCM, 48,000 Hz, 24 bit, 2 channels | the same |
 | Length | 47,733,120 frames = 994.44 s | the same |
 
-Both were read from the architect's copies on Google Drive. Neither is in the repository. The two screenshots of WaveLab's settings were not available, so which setting made the gain is not known.
+Both were read from the architect's copies on Google Drive. Neither is in the repository. WaveLab's settings: §10.4.
 
 ### 10.2 What the render did / レンダリングがしたこと
 
@@ -199,3 +199,22 @@ The render did not change the sound beyond that one gain. Every feature of §3 i
 - **D6 is closed**: T1 passes by the analysis itself. The null spacing is a weak pass, as in the supplementary run of §3: only 3 nulls are usable, and their uncertainty (0.14 ms) is as large as the error.
 - The carrier reads 3.0 mHz higher than in `t1_local/` (997.9627 Hz). The two runs take out T1's delay differently (10.175 against 10.244 samples); the exact cause was not looked into. Both are well inside ±0.02 Hz.
 - **D7 is closed**: T8's margin is no longer the renderer's.
+
+### 10.4 WaveLab's settings / WaveLab の設定
+
+From the architect's two screenshots of 2026-12-24 (20:30 and 20:31; not in the repository). **They were taken two days after the recording, with the original file open**: they show the settings of that day, not a record of the render itself.
+
+| Setting | Shown |
+|---|---|
+| File properties of `WPMS LAB 02 orgn.wav` | 273.13 MB, 2026-12-22 22:31:11, stereo, 48,000 Hz, 24 bit: agrees with §10.1 |
+| Render | whole file; Wave, PCM; channels and sample rate as the input stream, bit resolution as the source file (24 bit) |
+| Options | "bypass the master section" **not ticked**; no fades at the boundaries, no reverb tail |
+| Master section | **on**. MasterRig greyed out (off); RX 8 Voice De-noise, Neoverb, Ozone 11 and Tonal Balance Control 2 loaded, each with its orange button lit, read here as "bypassed" |
+| Master level | +0.0 / +0.0 dB (one decimal shown) |
+| Resampling, final effects / dithering | nothing shown as active |
+
+- **These settings agree with §10.2**: same format, no conversion, no dither. A working noise reducer, reverb or limiter cannot give one gain for every sample, so the measurement itself shows that no effect altered the sound of the rendered file, however the orange buttons are read.
+- **The source of +0.001078 dB is not identified.** The signal did pass through the master section. A fader a thousandth of a dB off zero would still read "+0.0", which would fit, but the screenshots cannot show it.
+- **For the next take** (T8's image, D9): analyse the recording itself, or tick "bypass the master section" when rendering.
+
+**JA.** 画像は 12/24 のもので、12/22 のレンダリング時の記録ではない。形式の設定は §10.2 の実測と合う。マスターセクションは有効で、ノイズ除去・リバーブ・Ozone が読み込まれていた（オレンジのボタンは「バイパス中」と読んだ）。全サンプルが単一の利得で一致したので、これらは音に効いていない。+0.001078 dB の出所は特定できない。フェーダーがごくわずかに 0 からずれていても表示は「+0.0」になるので、候補ではあるが確かめられない。次のテイク（D9）は、録音そのものを解析に使うか、「マスターセクションをバイパス」を有効にしてレンダリングするのがよい。
