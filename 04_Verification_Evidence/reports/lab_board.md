@@ -6,6 +6,10 @@
 
 *状態：**2026-12-22 収録、2026-12-23 解析。** 依頼どおり解析スクリプトを直し、自己検証を通して、WAV を読む前にコミットした（`61c175e`）。RTL 再生は 2 本とも PASS。確定済みの解析では、**T1 の 2 行を除き全行が許容差内**。T1 の不合格の原因は収録系のクロックにあり、ボードではない（D6）。T1 自身の遅延を除くと T1 の 2 行も合格する。レンダラーの不具合も一つ見つかった（D7）。T8 の包絡相関はこのため 0.9507（許容 ≥ 0.95）に下がっていて、直した写しでは 0.9985。D6・D7 はどちらも直さず、逸脱として記録する。*
 
+*Supplement of 2026-12-24 (§10): the WAV analysed here is a WaveLab render of the recording, not the recording itself (D10). The render only applied one gain of +0.001078 dB. The corrected analysis passes every row on both files, and **D6 and D7 are closed**. The verdicts and expected values of §3 stay as filed.*
+
+*2026-12-24 の補足（§10）：ここで解析した WAV は録音そのものではなく、WaveLab でレンダリングしたファイルだった（D10）。レンダリングがしたことは +0.001078 dB の利得一つだけ。直した解析はどちらのファイルでも全行合格し、**D6・D7 を閉じた**。§3 の判定と期待値は変えていない。*
+
 ---
 
 ## 0. Order of work (brief §0) / 作業の順序
@@ -101,10 +105,11 @@ Filed, not adjusted. None of them changes a tolerance or an expected value.
 | D3 | **T5 at G = 8**, the preset's own, not G = 9 like the B0 presets. | The expected envelope is the replay's, which plays G = 8 from the log. | recorded |
 | D4 | **T6: Raw typed in steps** (465.0 and 477.8 s) between the p = 1 hold and the Raw hold. | Handled by RH002 item 1 before the WAV: the p = 1 hold ends at 465.0 s. | handled before the WAV |
 | D5 | **T7 went back to G = 9** at 628.8 s (via 7 and 8) after the first clip. | Handled by RH002 item 2 before the WAV: steps after the first predicted clip are not judged for "CLIP 0". | handled before the WAV |
-| D6 | **The recorder's clock drifts against the board's** (§4): the analysis fits one straight line (offset + one clock) to the whole session. That line leaves T1, at the start, **10.24 samples (−76.7° at 998 Hz)** out of phase. T1's two estimators need the recording and the replay in phase: the carrier by the phase slope of their product, and the nulls by zero crossings. With 77° they fail. The chain's "lines" near the band are then fitted to T1 itself, and the carrier reads +0.169 Hz, with no usable null. T2–T8 do not depend on phase at 1 kHz and are unaffected. *Supplementary* (`t1_local/t1_local.md`): one number was measured, T1's delay in its own band (+10.244 samples), and the recording before T2 was advanced by it. The committed analysis, unchanged, then gives **carrier 997.9627 Hz (error 0.0068 Hz) and null spacing 253.6242 ms**. Only 3 nulls are usable, ± 0.13 ms, so the null spacing is a weak pass. Alignment-free checks agree: over T1 the transfer is flat (−12.62 dB, ± 0.13 dB p10–p90), and from 10 to 64 s the recording's spectral centroid is the replay's to +0.0003 Hz (`t1_local/t1_spec.log`). | **T1 carrier and null spacing FAIL** in the committed analysis. They are a limit of the analysis (the plan's error, not the board's): a straight-line clock was assumed for 16 minutes. | **open** (O1) |
-| D7 | **`lab_render.render_float` (B0, RH001) renders silence** for a segment that starts at MG mute (−2³¹) when MG rises inside it. The separable path's `amp0 = exp2_q131(win + LP·16 + MG(start)·16)` underflows to integer 0, and the per-sample MG factor then multiplies 0. In this session only one segment is affected: the Lab's final test origin at T1 + 914.15 s, which lands during the mute of 908.58 s. `render_exact` and the RTL replays are not affected. *Supplementary* (`render_float_mute/`): a patched copy, with the separable path's reference level taken without MG, equals `render_exact` to 0.5 LSB. With it, T8's envelope correlation is **0.9985 / 0.9986** instead of 0.9507 / 0.9507. | T8's envelope row passes by 0.0007 in the committed analysis; the margin is the renderer's, not the board's. `media/envelope_T8.png` shows the committed prediction; `media/envelope_T8_end_render_float_mute.png` shows both. | **open** (O2) |
+| D6 | **The recorder's clock drifts against the board's** (§4): the analysis fits one straight line (offset + one clock) to the whole session. That line leaves T1, at the start, **10.24 samples (−76.7° at 998 Hz)** out of phase. T1's two estimators need the recording and the replay in phase: the carrier by the phase slope of their product, and the nulls by zero crossings. With 77° they fail. The chain's "lines" near the band are then fitted to T1 itself, and the carrier reads +0.169 Hz, with no usable null. T2–T8 do not depend on phase at 1 kHz and are unaffected. *Supplementary* (`t1_local/t1_local.md`): one number was measured, T1's delay in its own band (+10.244 samples), and the recording before T2 was advanced by it. The committed analysis, unchanged, then gives **carrier 997.9627 Hz (error 0.0068 Hz) and null spacing 253.6242 ms**. Only 3 nulls are usable, ± 0.13 ms, so the null spacing is a weak pass. Alignment-free checks agree: over T1 the transfer is flat (−12.62 dB, ± 0.13 dB p10–p90), and from 10 to 64 s the recording's spectral centroid is the replay's to +0.0003 Hz (`t1_local/t1_spec.log`). | **T1 carrier and null spacing FAIL** in the committed analysis. They are a limit of the analysis (the plan's error, not the board's): a straight-line clock was assumed for 16 minutes. | **closed 2026-12-24** (O1; §10.3). Was: open |
+| D7 | **`lab_render.render_float` (B0, RH001) renders silence** for a segment that starts at MG mute (−2³¹) when MG rises inside it. The separable path's `amp0 = exp2_q131(win + LP·16 + MG(start)·16)` underflows to integer 0, and the per-sample MG factor then multiplies 0. In this session only one segment is affected: the Lab's final test origin at T1 + 914.15 s, which lands during the mute of 908.58 s. `render_exact` and the RTL replays are not affected. *Supplementary* (`render_float_mute/`): a patched copy, with the separable path's reference level taken without MG, equals `render_exact` to 0.5 LSB. With it, T8's envelope correlation is **0.9985 / 0.9986** instead of 0.9507 / 0.9507. | T8's envelope row passes by 0.0007 in the committed analysis; the margin is the renderer's, not the board's. `media/envelope_T8.png` shows the committed prediction; `media/envelope_T8_end_render_float_mute.png` shows both. | **closed 2026-12-24** (O2; §10.3). Was: open |
 | D8 | T0's floor carries a family of lines at ≈ 48.97 Hz multiples (−80.9 dBFS and below). The 250 Hz splitter comb of 2026-10-18 (−57 dBFS) is absent. The chain is not that of 2026-10-18: the splitter's analog audio output went to a Maschine MK3 audio interface (architect, 2026-12-23). | The floor and the drifting clock of D6 belong to the chain; outside WPMS. | recorded |
 | D9 | **The left–right image of T8 was not played**: it will be a separate take. | No row. | separate take |
+| D10 | **The analysis's input is a file rendered by WaveLab**, not the recording itself (architect, 2026-12-24). §1 calls `WPMS LAB 02.wav` the recording. The recording before the render is `WPMS LAB 02 orgn.wav` (§10.1). | None on any verdict: every rendered sample is the original times one gain (+0.001078 dB), rounded to 24 bits (§10.2). The corrected analysis gives the same verdicts on both files (§10.3). | recorded 2026-12-24 |
 
 **The practice session of 2026-12-20** (an older image, no log saved) is not evidence and is not used here.
 
@@ -129,8 +134,8 @@ No MP4 was made.
 
 ## 8. Open points / 未決事項
 
-- **O1 (D6).** The analysis's alignment for a long session: fit the offset locally per take (from the anchors near it), or fit a smooth clock instead of a straight line. Then re-run, and T1 would be judged by the committed rule. Not done here (brief: stop after the report).
-- **O2 (D7).** Fix `render_float`'s separable path (the one-line change of `render_float_mute.py`), and add a case to `lab_render.py`'s self-test: a landing in a mute, MG rising after it. Not done here.
+- **O1 (D6).** The analysis's alignment for a long session: fit the offset locally per take (from the anchors near it), or fit a smooth clock instead of a straight line. Then re-run, and T1 would be judged by the committed rule. Not done here (brief: stop after the report). *Closed 2026-12-24: `analyze_lab_recording.py` RH004 (`host_lab/2026-12-24_d6_d7/`), re-run on the recording (§10.3).*
+- **O2 (D7).** Fix `render_float`'s separable path (the one-line change of `render_float_mute.py`), and add a case to `lab_render.py`'s self-test: a landing in a mute, MG rising after it. Not done here. *Closed 2026-12-24: `lab_render.py` RH002 (`host_lab/2026-12-24_d6_d7/`), re-run on the recording (§10.3).*
 - **O3.** *Closed 2026-12-23.* The architect confirmed option B (HDMI splitter analog output → Maschine MK3, D8) and the two KEY[1] presses (D1); no hash was written down at S0.
 
 ## 9. Files / ファイル
@@ -147,3 +152,50 @@ No MP4 was made.
 | `t1_local/` | D6: `chain_phase.*`, `t1_spec.*`, `t1_phase.*`, `t8_chain.*` (diagnostics) and `t1_local.*` (supplementary T1) |
 | `render_float_mute/` | D7: the bug shown, the affected segment, the patched copy, T8 supplementary |
 | `media/` | §6 |
+
+## 10. Supplement of 2026-12-24: before and after WaveLab's render / 補足：WaveLab のレンダリング前と後
+
+*Supplementary. No verdict of §3, no tolerance and no expected value is changed. Evidence: `host_lab/2026-12-24_render_compare/`.*
+
+**JA.** 12/22 の解析の入力は、WaveLab でレンダリングしたファイルだった（D10）。元の録音と全 95,466,240 サンプルで比べた結果、レンダリング後は「元の録音 × 1.000124097 を 24 bit に丸めたもの」と 1 サンプルの例外もなく一致した。サンプルレート変換、先頭のずれ、ディザー、途中の変化は無い。そこで main の解析（RH004、D6・D7 の修正入り）を両方のファイルに通したところ、どちらも全行が許容差内だった。これで D6・D7 を閉じる。ただし T1 のヌル間隔は、使えるヌルが 3 個だけの弱い合格である。
+
+### 10.1 The two files / 二つのファイル
+
+| | Before the render | After the render (the input of §3) |
+|---|---|---|
+| File | `WPMS LAB 02 orgn.wav` | `WPMS LAB 02.wav` |
+| SHA-256 | `b63d00672d3e9105486a78037b04974e02877de75f7d7b31dab2ef67dfc22f64` | `e039420592c7c3df515e99bbfc9d21c0dd3da8933176f6889bd4a7e1956bd05e`: **equal to §1's**, checked first |
+| Bytes | 286,398,800 | 286,398,800 |
+| Header | PCM, 48,000 Hz, 24 bit, 2 channels | the same |
+| Length | 47,733,120 frames = 994.44 s | the same |
+
+Both were read from the architect's copies on Google Drive. Neither is in the repository. The two screenshots of WaveLab's settings were not available, so which setting made the gain is not known.
+
+### 10.2 What the render did / レンダリングがしたこと
+
+| Question | Result |
+|---|---|
+| Sample rate conversion | **none**: rate and frame count are equal, clock slope 0.0000 ppm |
+| Offset at the start | **0 samples**, and 0.0000 samples in every take, T1 to T8, both channels |
+| Gain | **+0.001078 dB** (× 1.000124097), the same in both channels |
+| Dither, filter, automation | **none**: rendered = round(original × that gain) for all 95,466,240 samples, 0 exceptions |
+| Residual after the gain | −150.5 dBFS RMS (0.25 LSB), peak −142.6 dBFS: the rounding. The recording's floor is −77.6 dBFS |
+| Change along the file | none: +0.001071 to +0.001078 dB by take, from every sample. The small differences are the rounding of quiet samples |
+
+The render did not change the sound beyond that one gain. Every feature of §3 is a frequency, a time, a ratio or a correlation, so the gain does not enter them; T0's floor moves by 0.0001 dB.
+
+### 10.3 The corrected analysis on both files / 直した解析を両方に
+
+`analyze_lab_recording.py` RH004 of main (`d03c4d4`), `--option B`, the `_with_origin.json` log. **Verdict: PASS on both files**, every row within its tolerance.
+
+| Take | Feature | Expected | §3 (committed) | Before the render | After the render | Tolerance |
+|---|---|---|---|---|---|---|
+| T1 | carrier | 997.9695 Hz | 998.1386 Hz, **FAIL** | **997.9657 Hz** (error 0.0038) | 997.9657 Hz | ±0.02 Hz |
+| T1 | envelope null spacing | 253.6238 ms | no usable null, **FAIL** | **253.736 ms** (error 0.112; 3 nulls, ± 0.14 ms) | 253.736 ms | ±0.5 ms |
+| T1 | its own delay against the session's line | — | — | +10.175 samples | +10.175 samples | recorded |
+| T8 | envelope, left / right | from the replay | 0.95070 / 0.95072 | **0.99855 / 0.99856** | 0.99855 / 0.99856 | ≥ 0.95 |
+
+- Every other row is within tolerance on both files and moves only in the last digits against §3.
+- **D6 is closed**: T1 passes by the analysis itself. The null spacing is a weak pass, as in the supplementary run of §3: only 3 nulls are usable, and their uncertainty (0.14 ms) is as large as the error.
+- The carrier reads 3.0 mHz higher than in `t1_local/` (997.9627 Hz). The two runs take out T1's delay differently (10.175 against 10.244 samples); the exact cause was not looked into. Both are well inside ±0.02 Hz.
+- **D7 is closed**: T8's margin is no longer the renderer's.
