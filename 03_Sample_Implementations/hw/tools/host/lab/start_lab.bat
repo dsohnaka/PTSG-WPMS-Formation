@@ -12,11 +12,13 @@ rem ---------------------------------------------------------------------------
 rem REVISION HISTORY(RH)
 rem 001 2026-10-19 Claude Code    Add : from ..\gui\start_wpms.bat RH002 (Launcher v2 by
 rem                                     Tsuneo Ohnaka): the Lab's folder and panel.
+rem 002 2026-12-28 Claude Code    Fix : port 45707 (WPMS_PORT to change it), passed to the
+rem                                     bridge and the Lab; Windows refused 50707.
 rem ===========================================================================
 setlocal EnableExtensions DisableDelayedExpansion
 rem Save on the Desktop, beside the repository, or in its host\gui folder.
 rem Optional first argument: repository root or host\gui folder.
-rem Optional environment: WPMS_GUI_DIR, QUARTUS_STP (full EXE path).
+rem Optional environment: WPMS_GUI_DIR, QUARTUS_STP (full EXE path), WPMS_PORT.
 set "WPMS_LAUNCHER=%~f0"
 set "WPMS_LOCATION=%~1"
 set "WPMS_PYTHON="
@@ -58,7 +60,8 @@ import time
 
 GUI_RELATIVE = Path("03_Sample_Implementations/hw/tools/host/lab")
 REPOSITORY = "PTSG-WPMS-Formation"
-HOST, PORT = "127.0.0.1", 50707
+# 45707, not 50707: Windows may reserve blocks of ports from 49152 up (error 10013).
+HOST, PORT = "127.0.0.1", int(os.environ.get("WPMS_PORT") or 45707)
 CONNECT_TIMEOUT = 5
 START_TIMEOUT = 60
 LOG_DIR = None
@@ -268,7 +271,7 @@ def ensure_bridge(gui):
             return
         if state == "waiting":
             raise LaunchError(
-                "Port 50707 is already in use but is not answering as a WPMS bridge. "
+                "Port " + str(PORT) + " is already in use but is not answering as a WPMS bridge. "
                 "Check the previous bridge window and Windows security/network settings. "
                 "No second bridge was started."
             )
@@ -281,7 +284,7 @@ def ensure_bridge(gui):
     print("[WPMS] Bridge output: " + str(bridge_log), flush=True)
     with bridge_log.open("w", encoding="utf-8") as output:
         bridge = subprocess.Popen(
-            [str(quartus), "-t", str(gui.parent / "gui" / "wpms_bridge.tcl")], cwd=str(gui.parent / "gui"),
+            [str(quartus), "-t", str(gui.parent / "gui" / "wpms_bridge.tcl"), str(PORT)], cwd=str(gui.parent / "gui"),
             stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
@@ -320,7 +323,7 @@ def main():
     print("[WPMS] Opening WPMS Lab with automatic connection...", flush=True)
     gui_log = LOG_DIR / "lab.log"
     with gui_log.open("w", encoding="utf-8") as output:
-        code = subprocess.call([sys.executable, str(gui / "wpms_lab.py"), "--connect"],
+        code = subprocess.call([sys.executable, str(gui / "wpms_lab.py"), "--port", str(PORT), "--connect"],
                                cwd=str(gui), stdout=output, stderr=subprocess.STDOUT,
                                env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     if code:
