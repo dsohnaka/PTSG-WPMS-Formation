@@ -29,7 +29,7 @@ The GUI plays WPMS safely and keeps some axes fixed. **The Lab opens those axes*
 
 **The bridge serves one client at a time: close the GUI before starting the Lab** (and the other way round). Close the In-System Sources and Probes Editor too.
 
-- **Windows, one click:** double-click `start_lab.bat`. It starts the bridge (`../gui/wpms_bridge.tcl`) or reuses one that answers PING, then opens WPMS Lab connected. Logs go to `wpms_logs\` beside the BAT (ignored by git).
+- **Windows, one click:** double-click `start_lab.bat`. It starts the bridge (`../gui/wpms_bridge.tcl`) on port 45707 (`WPMS_PORT` changes it; `../gui/README.md`) or reuses one that answers PING, then opens WPMS Lab connected. Logs go to `wpms_logs\` beside the BAT (ignored by git).
 - **By hand:**
 
   ```

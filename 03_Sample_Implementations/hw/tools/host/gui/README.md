@@ -32,11 +32,13 @@ quartus_stp -t wpms_bridge.tcl            # terminal 1 (the bridge; prints "list
 python wpms_gui.py --connect              # terminal 2 (Python 3 with Tkinter)
 ```
 
+**If the bridge stops with `couldn't open socket: invalid argument`,** Windows has reserved the port (error 10013; `netsh interface ipv4 show excludedportrange protocol=tcp` lists the ranges, usually from 49152 up). Give the bridge and its client the same other port: `quartus_stp -t wpms_bridge.tcl 45707`, `python wpms_gui.py --port 45707`. The one-click launchers use 45707 (met on the architect's PC, 2026-12-28).
+
 **One click on Windows: `start_wpms.bat`.** Double-click it in this folder, or keep a copy on the Desktop or beside the repository: it finds the folder itself. It can also take the repository root as its first argument, or read `WPMS_GUI_DIR`.
 
 1. It finds a Python 3.8+ with Tkinter (`py -3`, `python`, `python3`).
 2. It finds `quartus_stp.exe`: `QUARTUS_STP` (full path), the PATH, `QUARTUS_ROOTDIR`, or the newest `C:\intelFPGA*\<version>\quartus\bin64`.
-3. If a bridge already answers on 127.0.0.1:50707 (PING), it reuses it; otherwise it starts one, without a window, and waits until it answers (60 s).
+3. If a bridge already answers on 127.0.0.1:45707 (PING; `WPMS_PORT` changes the port), it reuses it; otherwise it starts one, without a window, and waits until it answers (60 s).
 4. It opens `wpms_gui.py --connect`. When the GUI closes, the bridge stays open for the next launch; **Shut bridge down** in the GUI ends it.
 
 Logs go to `wpms_logs\` beside the BAT (`launcher.log`, `bridge.log`, `gui.log`), or to `%LOCALAPPDATA%\WPMS\logs` if that folder cannot be written. `wpms_logs/` is ignored by git. Close the In-System Sources and Probes Editor first, as always.
